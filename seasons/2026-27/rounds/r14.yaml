@@ -1,0 +1,136 @@
+# Round 14 (24-25 Nov 2026), after the unlimited-transfer window: a full rebuild.
+# GAME DAY 24 Nov 11:15 UTC: archive run (BetExplorer lines and totals, Basketball Sphere tracker
+# updated 24 Nov 09:21, RotoWire news to 23 Nov, Basketball Sphere's Round 14 picks with app
+# prices), OddsPapi props. New since 21 Nov: Nebo out 3-4 months, Tyrese Martin doubtful (BAR);
+# Da Silva (infection), Norris (illness), Hollatz day to day, Wiley back domestically (MUN);
+# Sloukas rested (PAN); Rivero out (PAM); Peters out, Bolmaro game-time (MIL); Gabriel out long
+# term, Omoruyi day to day (BES); Chris Jones doubtful (RED); Tubelis day to day (ZAL).
+# FIRST PASS 21 Nov 18:30 UTC.
+round: 14
+
+availability:  # P(plays) in [14, 15, 16]
+  - {club: ASV, player: Juhann Begarin, p: [0.2, 0.5, 0.7], note: "out, undisclosed; missed R12-R13"}
+  - {club: ASV, player: Joel Bolomboy, p: [0.6, 0.85, 0.95], note: "broken nose, day to day (tracker 24 Nov)"}
+  - {club: BAR, player: Kevin Punter, p: [0.0, 0.0, 0.0], note: "ankle, six weeks"}
+  - {club: BAR, player: Tosan Evbuomwan, p: [0.1, 0.4, 0.7], note: "oblique tear, 3 weeks"}
+  - {club: BAR, player: Yoan Makoundou, p: [0.1, 0.2, 0.3], note: "knee"}
+  - {club: BAR, player: Umoja Gibson, p: [0.0, 0.1, 0.4], note: "muscle strain, 3 weeks from 18 Nov"}
+  - {club: BAR, player: Josh Nebo, p: [0.0, 0.0, 0.0], note: "knee, 3-4 months (23 Nov)"}
+  - {club: BAR, player: Tyrese Martin, p: [0.5, 0.8, 0.9], note: "ankle, uncertain vs Fenerbahce"}
+  - {club: BAS, player: Kenneth Faried, p: [0.1, 0.3, 0.6], note: "thigh, out"}
+  - {club: BAS, player: Marcio Santos, p: [0.1, 0.3, 0.6], note: "calf tear"}
+  - {club: BAS, player: Tadas Sedekerskis, p: [0.2, 0.4, 0.7], note: "thigh, out"}
+  - {club: BES, player: Berk Ugurlu, p: [0.3, 0.6, 0.8], note: "missed R11-R13"}
+  - {club: BES, player: Jaylen Nowell, p: [0.3, 0.5, 0.8], note: "fractured nose"}
+  - {club: BES, player: Mady Sissoko, p: [0.0, 0.0, 0.2]}
+  - {club: BES, player: Vitto Brown, p: [0.0, 0.0, 0.0], note: "stale price-list entry"}
+  - {club: BES, player: Wenyen Gabriel, p: [0.0, 0.0, 0.1], note: "long-term injury (23 Nov)"}
+  - {club: BES, player: Eugene Omoruyi, p: [0.6, 0.85, 0.95], note: "ankle, day to day (tracker 24 Nov)"}
+  - {club: DUB, player: Kosta Kondic, p: [0.3, 0.5, 0.7], note: "hip, out"}
+  - {club: DUB, player: Davis Bertans, p: [0.1, 0.3, 0.6], note: "hamstring, out for the time being (23 Nov)"}
+  - {club: DUB, player: Mam Jaiteh, p: [0.0, 0.0, 0.0]}
+  - {club: DUB, player: Klemen Prepelic, p: [0.2, 0.4, 0.6], note: "missed R7-R13"}
+  - {club: DUB, player: Justin Anderson, p: [0.4, 0.6, 0.8], note: "cleared but did not play R11-R13"}
+  - {club: DUB, player: Dzanan Musa, p: [0.7, 0.9, 0.95], note: "eye, day to day (tracker 24 Nov)"}
+  - {club: HTA, player: Bar Timor, p: [0.4, 0.6, 0.8], note: "missed R10-R13"}
+  - {club: HTA, player: Tyler Ennis, p: [0.0, 0.0, 0.0]}
+  - {club: HTA, player: Bruno Caboclo, p: [0.5, 0.75, 0.9], note: "calf, day to day (tracker 24 Nov)"}
+  - {club: IST, player: Bruno Fernando, p: [0.0, 0.2, 0.5], note: "calf, 3-4 weeks from 17 Nov"}
+  - {club: IST, player: Isaia Cordinier, p: [0.0, 0.0, 0.0]}
+  - {club: IST, player: Mike James, p: [0.0, 0.0, 0.0]}
+  - {club: MAD, player: Facundo Campazzo, p: [0.0, 0.5, 0.8], note: "hamstring, out vs Zalgiris (23 Nov)"}
+  - {club: MAD, player: Mikael Jantunen, p: [0.0, 0.0, 0.0], note: "ruptured plantar fascia"}
+  - {club: MAD, player: Gabriel Deck, p: [0.0, 0.2, 0.4], note: "shoulder"}
+  - {club: MAD, player: Usman Garuba, p: [0.0, 0.0, 0.0], note: "torn ACL"}
+  - {club: MIL, player: Devin Booker, p: [0.0, 0.0, 0.0], note: "thigh tendon tear, about three months"}
+  - {club: MIL, player: Stefano Tonut, p: [0.5, 0.6, 0.7], note: "missed R7-R13, no reason found"}
+  - {club: MIL, player: Alec Peters, p: [0.0, 0.3, 0.6], note: "psoas, out (tracker 24 Nov)"}
+  - {club: MIL, player: Leandro Bolmaro, p: [0.5, 0.8, 0.9], note: "adductor, game-time call"}
+  - {club: MUN, player: Austin Wiley, p: [0.7, 0.9, 0.95], note: "hip; 8 min domestically 22 Nov"}
+  - {club: MUN, player: Justus Hollatz, p: [0.4, 0.7, 0.9], note: "knee, day to day (tracker 24 Nov)"}
+  - {club: MUN, player: Oscar Da Silva, p: [0.75, 0.9, 0.95], note: "infection, day to day (tracker 24 Nov)"}
+  - {club: MUN, player: Miles Norris, p: [0.6, 0.85, 0.95], note: "illness, day to day (tracker 24 Nov)"}
+  - {club: OLY, player: Jean Montero, p: [0.0, 0.0, 0.0], note: "knee surgery, 5-6 months"}
+  - {club: OLY, player: Tyler Dorsey, p: [0.0, 0.7, 0.9], note: "disciplinary, until the end of November"}
+  - {club: OLY, player: Nikos Plotas, p: [0.5, 0.7, 0.8], note: "elbow"}
+  - {club: OLY, player: Nikola Milutinov, p: [0.6, 0.85, 0.95], note: "finger, day to day (tracker 24 Nov)"}
+  - {club: PAM, player: Nate Reuvers, p: [0.0, 0.2, 0.4], note: "foot bone"}
+  - {club: PAM, player: Jasiel Rivero, p: [0.0, 0.4, 0.7], note: "foot, out vs Panathinaikos (23 Nov)"}
+  - {club: PAN, player: Eleftherios Mantzoukas, p: [0.6, 0.8, 0.9], note: "missed R8-R13"}
+  - {club: PAN, player: Kostas Sloukas, p: [0.0, 0.9, 0.95], note: "knee management, rested vs Valencia"}
+  - {club: PAR, player: Ethan Thompson, p: [0.3, 0.6, 0.8], note: "hip and back contusion, out; missed R12-R13"}
+  - {club: PAR, player: Derek Willis, p: [0.2, 0.5, 0.8], note: "out (tracker 24 Nov); missed R12-R13"}
+  - {club: PAR, player: Luca Vildoza, p: [0.3, 0.6, 0.85], note: "ankle, out"}
+  - {club: PAR, player: Lamar Stevens, p: [0.1, 0.4, 0.7], note: "calf strain, out (tracker 24 Nov)"}
+  - {club: PAR, player: Jabari Parker, p: [0.0, 0.0, 0.0], note: "left Partizan"}
+  - {club: RED, player: Stefan Miljenovic, p: [0.4, 0.7, 0.85], note: "ankle, out"}
+  - {club: RED, player: Chima Moneke, p: [0.7, 0.9, 0.95], note: "off the tracker 24 Nov (was personal issues)"}
+  - {club: RED, player: Chris Jones, p: [0.5, 0.8, 0.9], note: "illness, uncertain (coach 23 Nov)"}
+  - {club: TEL, player: Gur Lavi, p: [0.7, 0.85, 0.9], note: "8 min domestically 22 Nov"}
+  - {club: TEL, player: Iffe Lundberg, p: [0.0, 0.0, 0.0], note: "knee surgery, months"}
+  - {club: ULK, player: Nicolo Melli, p: [0.0, 0.0, 0.0], note: "meniscus surgery 18 Nov, 6-8 weeks"}
+  - {club: ULK, player: Braxton Key, p: [0.0, 0.0, 0.0], note: "finger surgery, about 8 weeks"}
+  - {club: VIR, player: Davide Casarin, p: [0.0, 0.0, 0.0], note: "bone bruise, 8 weeks"}
+  - {club: VIR, player: Bobi Klintman, p: [0.1, 0.4, 0.7], note: "out, undisclosed (tracker 24 Nov)"}
+  - {club: ZAL, player: Nigel Williams-Goss, p: [0.0, 0.2, 0.5], note: "hamstring, about 4 weeks from ~10 Nov"}
+  - {club: ZAL, player: Azuolas Tubelis, p: [0.6, 0.85, 0.95], note: "knee, day to day (tracker 24 Nov)"}
+  - {club: ZAL, player: Kaodirichi Akobundu-Ehiogu, p: [0.7, 0.8, 0.9], note: "selection"}
+
+moneylines:  # decimal (home, away); Round 14 BetExplorer averages 24 Nov 11:15, 11-13 kept for ratings
+  14:
+    ASV-MIL: [2.06, 1.77]
+    BAR-ULK: [2.49, 1.54]
+    BAS-IST: [2.00, 1.81]
+    BES-PRS: [1.85, 1.96]
+    DUB-PAR: [1.35, 3.21]
+    MAD-ZAL: [1.29, 3.54]
+    MUN-TEL: [1.61, 2.32]
+    OLY-HTA: [1.32, 3.37]
+    PAM-PAN: [1.80, 2.01]
+    RED-VIR: [1.25, 4.05]
+  13:
+    BAR-RED: [1.70, 2.13]
+    IST-ASV: [1.30, 3.43]
+    MIL-ULK: [2.52, 1.52]
+    MUN-BAS: [1.33, 3.28]
+    OLY-MAD: [1.79, 2.00]
+    PAM-VIR: [1.19, 4.75]
+    PAR-BES: [1.42, 2.83]
+    PRS-HTA: [2.01, 1.80]
+    TEL-DUB: [2.28, 1.62]
+    ZAL-PAN: [1.84, 1.95]
+  12:
+    BAR-PRS: [1.43, 2.81]
+    BAS-HTA: [3.47, 1.30]
+    BES-MAD: [2.98, 1.38]
+    DUB-IST: [1.26, 3.83]
+    MIL-RED: [2.06, 1.76]
+    PAR-PAM: [1.86, 1.93]
+    TEL-OLY: [3.21, 1.34]
+    ULK-ASV: [1.13, 6.07]
+    VIR-PAN: [3.80, 1.27]
+    ZAL-MUN: [1.22, 4.32]
+  11:
+    PRS-ULK: [3.05, 1.37]
+    PAR-BAS: [1.26, 3.74]
+    TEL-HTA: [2.91, 1.39]
+    OLY-DUB: [1.43, 2.72]
+    MIL-ZAL: [2.17, 1.66]
+    PAM-MUN: [1.24, 3.88]
+    MAD-RED: [1.31, 3.33]
+    IST-VIR: [1.53, 2.43]
+    PAN-BAR: [1.16, 4.81]
+    ASV-BES: [1.78, 1.98]
+
+totals:  # expected game total from over/under lines (BetExplorer, 24 Nov 11:15): the
+  14:    # most-quoted line, moved by its over/under imbalance
+    ASV-MIL: 174.5
+    BAR-ULK: 170.5
+    BAS-IST: 175.2
+    BES-PRS: 184.8
+    DUB-PAR: 166.4
+    MAD-ZAL: 177.5
+    MUN-TEL: 179.9
+    OLY-HTA: 170.4
+    PAM-PAN: 176.0
+    RED-VIR: 172.8

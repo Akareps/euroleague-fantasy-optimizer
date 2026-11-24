@@ -1,0 +1,170 @@
+# Round 13 (19-20 Nov 2026), second of a double-round week; unlimited transfers before Round 14.
+# GAME DAY 19 Nov 10:50 UTC: archive run (BetExplorer lines and totals, Basketball Sphere tracker
+# updated 18 Nov 11:31, RotoWire news to 18 Nov, Basketball Sphere's Round 13 picks), Round 12
+# box scores. New since Round 12: Key (8 weeks) and Melli (6-8 weeks) out after surgery, Gibson
+# out 3 weeks, Bolomboy broken nose, Butler ill, three Bayern doubts; Killian Hayes signed by
+# Barcelona and Huertas by Dubai (neither priced yet).
+round: 13
+
+availability:  # P(plays) in [13, 14, 15]
+  - {club: ASV, player: Juhann Begarin, p: [0.0, 0.4, 0.7], note: "out, undisclosed (tracker 18 Nov); missed R12"}
+  - {club: ASV, player: Joel Bolomboy, p: [0.0, 0.3, 0.7], note: "broken nose, 10 days (tracker 18 Nov)"}
+  - {club: BAR, player: Kevin Punter, p: [0.0, 0.0, 0.0], note: "ankle, six weeks"}
+  - {club: BAR, player: Tosan Evbuomwan, p: [0.0, 0.1, 0.3], note: "oblique tear, 3 weeks"}
+  - {club: BAR, player: Juan Nunez, p: [0.5, 0.75, 0.9], note: "ankle, day to day; missed R12"}
+  - {club: BAR, player: Yoan Makoundou, p: [0.1, 0.2, 0.3], note: "knee"}
+  - {club: BAR, player: Umoja Gibson, p: [0.0, 0.0, 0.2], note: "muscle strain, 3 weeks (tracker 18 Nov)"}
+  - {club: BAS, player: Kenneth Faried, p: [0.0, 0.2, 0.5], note: "thigh, out"}
+  - {club: BAS, player: Marcio Santos, p: [0.0, 0.2, 0.5], note: "calf tear"}
+  - {club: BAS, player: Tadas Sedekerskis, p: [0.1, 0.3, 0.6], note: "thigh, out"}
+  - {club: BES, player: Berk Ugurlu, p: [0.2, 0.5, 0.8], note: "missed R11-R12"}
+  - {club: BES, player: Jaylen Nowell, p: [0.2, 0.4, 0.7], note: "fractured nose"}
+  - {club: BES, player: Mady Sissoko, p: [0.0, 0.0, 0.0]}
+  - {club: BES, player: Vitto Brown, p: [0.0, 0.0, 0.0], note: "stale price-list entry"}
+  - {club: DUB, player: Kosta Kondic, p: [0.2, 0.4, 0.7], note: "hip, out"}
+  - {club: DUB, player: Davis Bertans, p: [0.2, 0.4, 0.7], note: "hamstring, out"}
+  - {club: DUB, player: Mam Jaiteh, p: [0.0, 0.0, 0.0]}
+  - {club: DUB, player: Klemen Prepelic, p: [0.2, 0.4, 0.6], note: "missed R7-R12"}
+  - {club: DUB, player: Justin Anderson, p: [0.5, 0.7, 0.85], note: "cleared but did not play R11-R12"}
+  - {club: HTA, player: Bar Timor, p: [0.4, 0.6, 0.8], note: "missed R10-R12"}
+  - {club: HTA, player: Tyler Ennis, p: [0.0, 0.0, 0.0]}
+  - {club: HTA, player: Bruno Caboclo, p: [0.1, 0.4, 0.7], note: "minor calf tear, out"}
+  - {club: IST, player: Bruno Fernando, p: [0.0, 0.0, 0.3], note: "calf, 3-4 weeks"}
+  - {club: IST, player: Isaia Cordinier, p: [0.0, 0.0, 0.0]}
+  - {club: IST, player: Mike James, p: [0.0, 0.0, 0.0]}
+  - {club: MAD, player: Facundo Campazzo, p: [0.2, 0.5, 0.8], note: "muscle injury, out"}
+  - {club: MAD, player: Mikael Jantunen, p: [0.0, 0.0, 0.0], note: "ruptured plantar fascia"}
+  - {club: MAD, player: Gabriel Deck, p: [0.0, 0.1, 0.3], note: "shoulder"}
+  - {club: MAD, player: Usman Garuba, p: [0.0, 0.0, 0.0], note: "torn ACL"}
+  - {club: MIL, player: Devin Booker, p: [0.0, 0.0, 0.0], note: "thigh tendon tear, about three months"}
+  - {club: MIL, player: Stefano Tonut, p: [0.5, 0.6, 0.7], note: "missed R7-R12, no reason found"}
+  - {club: MUN, player: Austin Wiley, p: [0.4, 0.7, 0.85], note: "doubtful, undisclosed; missed R12"}
+  - {club: MUN, player: Justus Hollatz, p: [0.4, 0.7, 0.85], note: "doubtful, undisclosed; missed R12"}
+  - {club: MUN, player: Vladimir Lucic, p: [0.4, 0.7, 0.85], note: "doubtful, undisclosed; missed R12"}
+  - {club: OLY, player: Jean Montero, p: [0.0, 0.0, 0.0], note: "knee surgery, 5-6 months"}
+  - {club: OLY, player: Tyler Dorsey, p: [0.0, 0.0, 0.6], note: "disciplinary, until the end of November"}
+  - {club: OLY, player: Nikos Plotas, p: [0.5, 0.7, 0.8], note: "elbow"}
+  - {club: OLY, player: Nikola Milutinov, p: [0.4, 0.7, 0.85], note: "fractured finger, doubtful (tracker 18 Nov)"}
+  - {club: PAM, player: Nikola Mirotic, p: [0.4, 0.7, 0.9], note: "adductor, day to day; missed R12"}
+  - {club: PAM, player: Nate Reuvers, p: [0.0, 0.2, 0.4], note: "foot bone"}
+  - {club: PAN, player: Eleftherios Mantzoukas, p: [0.6, 0.8, 0.9], note: "missed R8-R12"}
+  - {club: PAR, player: Ethan Thompson, p: [0.2, 0.5, 0.8], note: "hip and back contusion, out; missed R12"}
+  - {club: PAR, player: Derek Willis, p: [0.4, 0.7, 0.9], note: "ankle, doubtful; missed R12"}
+  - {club: PAR, player: Kevarrius Hayes, p: [0.5, 0.75, 0.9], note: "shoulder, doubtful; missed R12"}
+  - {club: PAR, player: Jabari Parker, p: [0.0, 0.0, 0.0], note: "left Partizan"}
+  - {club: RED, player: Stefan Miljenovic, p: [0.3, 0.6, 0.8], note: "ankle, out"}
+  - {club: RED, player: Jared Butler, p: [0.6, 0.85, 0.95], note: "illness, doubtful; missed R12"}
+  - {club: RED, player: Chima Moneke, p: [0.2, 0.4, 0.6], note: "out, coach's decision (tracker 18 Nov)"}
+  - {club: TEL, player: Gur Lavi, p: [0.2, 0.4, 0.6]}
+  - {club: TEL, player: Iffe Lundberg, p: [0.0, 0.0, 0.0], note: "knee surgery, months"}
+  - {club: ULK, player: Nicolo Melli, p: [0.0, 0.0, 0.0], note: "meniscus surgery 18 Nov, 6-8 weeks"}
+  - {club: ULK, player: Braxton Key, p: [0.0, 0.0, 0.0], note: "finger surgery, about 8 weeks"}
+  - {club: VIR, player: Davide Casarin, p: [0.0, 0.0, 0.0], note: "bone bruise, 8 weeks"}
+  - {club: ZAL, player: Nigel Williams-Goss, p: [0.0, 0.1, 0.3], note: "hamstring, about 4 weeks"}
+  - {club: ZAL, player: Kaodirichi Akobundu-Ehiogu, p: [0.7, 0.8, 0.9], note: "selection"}
+
+moneylines:  # decimal (home, away); Round 13 BetExplorer averages 19 Nov 10:50, 14 the same run, 11-12 kept for ratings
+  13:
+    BAR-RED: [1.70, 2.13]
+    IST-ASV: [1.30, 3.43]
+    MIL-ULK: [2.52, 1.52]
+    MUN-BAS: [1.33, 3.28]
+    OLY-MAD: [1.79, 2.00]
+    PAM-VIR: [1.19, 4.75]
+    PAR-BES: [1.42, 2.83]
+    PRS-HTA: [2.01, 1.80]
+    TEL-DUB: [2.28, 1.62]
+    ZAL-PAN: [1.84, 1.95]
+  14:
+    BAR-ULK: [2.10, 1.79]
+    DUB-PAR: [1.35, 3.38]
+    MAD-ZAL: [1.32, 3.56]
+    OLY-HTA: [1.58, 2.49]
+  12:
+    BAR-PRS: [1.43, 2.81]
+    BAS-HTA: [3.47, 1.30]
+    BES-MAD: [2.98, 1.38]
+    DUB-IST: [1.26, 3.83]
+    MIL-RED: [2.06, 1.76]
+    PAR-PAM: [1.86, 1.93]
+    TEL-OLY: [3.21, 1.34]
+    ULK-ASV: [1.13, 6.07]
+    VIR-PAN: [3.80, 1.27]
+    ZAL-MUN: [1.22, 4.32]
+  11:
+    PRS-ULK: [3.05, 1.37]
+    PAR-BAS: [1.26, 3.74]
+    TEL-HTA: [2.91, 1.39]
+    OLY-DUB: [1.43, 2.72]
+    MIL-ZAL: [2.17, 1.66]
+    PAM-MUN: [1.24, 3.88]
+    MAD-RED: [1.31, 3.33]
+    IST-VIR: [1.53, 2.43]
+    PAN-BAR: [1.16, 4.81]
+    ASV-BES: [1.78, 1.98]
+
+totals:  # expected game total from over/under lines (BetExplorer, 19 Nov 10:50): the
+  13:    # most-quoted line, moved by its over/under imbalance
+    BAR-RED: 170.2
+    IST-ASV: 173.4
+    MIL-ULK: 165.5
+    MUN-BAS: 177.5
+    OLY-MAD: 169.4
+    PAM-VIR: 185.8
+    PAR-BES: 167.5
+    PRS-HTA: 184.7
+    TEL-DUB: 175.9
+    ZAL-PAN: 167.6
+  14:
+    BES-PRS: 179.6
+    RED-VIR: 168.4
+    MUN-TEL: 176.2
+    PAM-PAN: 172.2
+    ASV-MIL: 172.4
+    BAR-ULK: 169.4
+    DUB-PAR: 168.4
+    OLY-HTA: 170.6
+    MAD-ZAL: 177.5
+
+injured_out:  # missed Round 13 through injury, illness or suspension (box scores 21 Nov); coach decisions left out
+  - {club: ASV, player: Joel Bolomboy}
+  - {club: ASV, player: Juhann Begarin}
+  - {club: BAR, player: Kevin Punter}
+  - {club: BAR, player: Tosan Evbuomwan}
+  - {club: BAR, player: Umoja Gibson}
+  - {club: BAR, player: Yoan Makoundou}
+  - {club: BAS, player: Kenneth Faried}
+  - {club: BAS, player: Marcio Santos}
+  - {club: BAS, player: Rolands Smits}
+  - {club: BAS, player: Tadas Sedekerskis}
+  - {club: BES, player: Berk Ugurlu}
+  - {club: BES, player: Jaylen Nowell}
+  - {club: DUB, player: Davis Bertans}
+  - {club: DUB, player: Klemen Prepelic}
+  - {club: DUB, player: Kosta Kondic}
+  - {club: HTA, player: Bar Timor}
+  - {club: HTA, player: Bruno Caboclo}
+  - {club: IST, player: Bruno Fernando}
+  - {club: IST, player: Isaia Cordinier}
+  - {club: IST, player: Mike James}
+  - {club: MAD, player: Facundo Campazzo}
+  - {club: MAD, player: Gabriel Deck}
+  - {club: MAD, player: Mikael Jantunen}
+  - {club: MAD, player: Usman Garuba}
+  - {club: MIL, player: Devin Booker}
+  - {club: MUN, player: Austin Wiley}
+  - {club: MUN, player: Justus Hollatz}
+  - {club: OLY, player: Jean Montero}
+  - {club: OLY, player: Nikola Milutinov}
+  - {club: OLY, player: Tyler Dorsey}
+  - {club: PAN, player: Eleftherios Mantzoukas}
+  - {club: PAR, player: Derek Willis}
+  - {club: PAR, player: Ethan Thompson}
+  - {club: PAR, player: Luca Vildoza}
+  - {club: PAR, player: Lamar Stevens}
+  - {club: RED, player: Stefan Miljenovic}
+  - {club: TEL, player: Iffe Lundberg}
+  - {club: ULK, player: Braxton Key}
+  - {club: ULK, player: Nicolo Melli}
+  - {club: VIR, player: Davide Casarin}
+  - {club: ZAL, player: Nigel Williams-Goss}

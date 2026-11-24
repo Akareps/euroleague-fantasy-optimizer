@@ -131,3 +131,48 @@ totals:  # expected game total from over/under lines (BetExplorer, 17 Nov 11:40)
     ULK-ASV: 167.1
     VIR-PAN: 170.6
     ZAL-MUN: 173.0
+
+injured_out:  # missed Round 12 through injury, illness or suspension (box scores 19 Nov); coach decisions left out
+  - {club: ASV, player: Joel Bolomboy}
+  - {club: ASV, player: Juhann Begarin}
+  - {club: BAR, player: Juan Nunez}
+  - {club: BAR, player: Kevin Punter}
+  - {club: BAR, player: Tosan Evbuomwan}
+  - {club: BAR, player: Umoja Gibson}
+  - {club: BAR, player: Yoan Makoundou}
+  - {club: BAS, player: Kenneth Faried}
+  - {club: BAS, player: Marcio Santos}
+  - {club: BAS, player: Tadas Sedekerskis}
+  - {club: BES, player: Berk Ugurlu}
+  - {club: BES, player: Jaylen Nowell}
+  - {club: DUB, player: Davis Bertans}
+  - {club: DUB, player: Klemen Prepelic}
+  - {club: DUB, player: Kosta Kondic}
+  - {club: HTA, player: Bar Timor}
+  - {club: HTA, player: Bruno Caboclo}
+  - {club: IST, player: Bruno Fernando}
+  - {club: IST, player: Isaia Cordinier}
+  - {club: IST, player: Mike James}
+  - {club: MAD, player: Facundo Campazzo}
+  - {club: MAD, player: Gabriel Deck}
+  - {club: MAD, player: Mikael Jantunen}
+  - {club: MAD, player: Usman Garuba}
+  - {club: MIL, player: Devin Booker}
+  - {club: MUN, player: Austin Wiley}
+  - {club: MUN, player: Justus Hollatz}
+  - {club: MUN, player: Vladimir Lucic}
+  - {club: OLY, player: Jean Montero}
+  - {club: OLY, player: Nikola Milutinov}
+  - {club: OLY, player: Tyler Dorsey}
+  - {club: PAM, player: Nikola Mirotic}
+  - {club: PAN, player: Eleftherios Mantzoukas}
+  - {club: PAR, player: Derek Willis}
+  - {club: PAR, player: Ethan Thompson}
+  - {club: PAR, player: Kevarrius Hayes}
+  - {club: RED, player: Jared Butler}
+  - {club: RED, player: Stefan Miljenovic}
+  - {club: TEL, player: Iffe Lundberg}
+  - {club: ULK, player: Braxton Key}
+  - {club: ULK, player: Nicolo Melli}
+  - {club: VIR, player: Davide Casarin}
+  - {club: ZAL, player: Nigel Williams-Goss}
