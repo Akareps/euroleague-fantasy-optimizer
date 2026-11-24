@@ -187,6 +187,20 @@ def test_prices_chain_from_the_last_list(tmp_path, rules):
     assert q["price"] == 6.3  # the app's price wins
 
 
+def test_a_coach_never_drops_below_the_floor(tmp_path, rules):
+    season = load_season(SEASON)
+    data = SeasonData(tmp_path)
+    (tmp_path / "boxes").mkdir()
+    games = {}
+    for rnd in (1, 2, 3):  # three heavy defeats
+        (tmp_path / "boxes" / f"round_{rnd:02d}.json").write_text("[]")
+        games[f"g{rnd}"] = {"round": rnd, "played": True, "local": {"score": 60, "club": {"code": "MUN"}},
+                            "road": {"score": 90, "club": {"code": "BAS"}}}  # fmt: skip
+    c = {"name": "Coach Z", "club": "MUN", "pos": "HC", "price": 4.6}
+    estimate_prices([], [c], 4, data, season, rules, games)
+    assert c["price"] == pytest.approx(rules.price_floor)  # -0.6 each time, stopped at 4.0
+
+
 # ---------------------------------------------------------------- calibration
 def test_calibration_shrinks_small_samples():
     settings = CalibrationSettings(prior_sd=1.5, cv=0.634, tiers=((0.0, 40.0),))

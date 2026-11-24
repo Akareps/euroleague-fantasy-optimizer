@@ -425,6 +425,25 @@ class TestThreeTurns:
         W, *_ = sim._plans(ids, lineup)
         assert len(W) == 1
 
+    def test_more_captain_candidates_when_asked(self, rules):
+        """The search tries two captains per lineup; the final re-scoring more:
+        a riskier, lower-mean first-Turn captain can win once the armband can
+        still move on."""
+
+        ids = staggered_roster(TurnSimulator(three_turn_players(), sim_coaches(), rules, n=50))
+        caps = {}
+        for k in (2, 4):
+            sim = TurnSimulator(three_turn_players(), sim_coaches(), rules, n=200, seed=1,
+                                captain_candidates=k)  # fmt: skip
+            lineups = sim.initial_lineups(ids)
+            first = lineups[0]
+            caps[k] = {
+                lu.captain
+                for lu in lineups
+                if (lu.starters, lu.sixth) == (first.starters, first.sixth)
+            }
+        assert len(caps[2]) == 2 and len(caps[4]) > 2 and caps[2] <= caps[4]
+
 
 def test_turn_advice_respects_the_formation(sim):
     """A forward on the bench can replace a forward or the 6th man, never the

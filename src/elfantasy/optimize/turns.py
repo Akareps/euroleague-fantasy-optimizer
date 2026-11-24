@@ -120,6 +120,7 @@ class TurnSimulator:
         dnp_scale: float = 0.45,
         dnp_minutes: float = 6.0,
         dnp_cap: float = 0.4,
+        captain_candidates: int = 2,
     ) -> None:
         rng = np.random.default_rng(seed)
         self.rules = rules
@@ -127,6 +128,7 @@ class TurnSimulator:
         self.coaches = coaches
         self.n = n
         self.budget = budget if budget is not None else rules.budget
+        self.captain_candidates = captain_candidates
         self.credit_value = credit_value
         # A credit left in the bank is spendable from next round only.
         self.bank_value = bank_value if bank_value is not None else 0.35 * credit_value
@@ -191,8 +193,12 @@ class TurnSimulator:
             tuple(sum(1 for i in starters if self.pos[i] == x) for x in "GFC")
         )
 
-    def initial_lineups(self, ids: list[int], limit: int = 6) -> list[TurnLineup]:
-        """Plausible pre-Turn lineups: earlier-Turn players in the field first."""
+    def initial_lineups(self, ids: list[int], limit: int | None = None) -> list[TurnLineup]:
+        """Plausible pre-Turn lineups: earlier-Turn players in the field first,
+        each with the ``captain_candidates`` earliest, best-expected starters as
+        captain (a riskier captain can beat a safer one: the armband can still
+        move to a later starter, so only his upside counts in full)."""
+        limit = limit or 3 * self.captain_candidates
 
         pool = sorted(ids, key=lambda i: (self.turn[i], -self.E[i]))
         k = self.rules.field_slots
@@ -206,7 +212,8 @@ class TurnSimulator:
                     starters = tuple(i for i in field_set if i != sixth)
                     if not self.legal(starters):
                         continue
-                    caps = sorted(starters, key=lambda i: (self.turn[i], -self.E[i]))[:2]
+                    caps = sorted(starters, key=lambda i: (self.turn[i], -self.E[i]))
+                    caps = caps[: self.captain_candidates]
                     rank = sum(pool.index(i) for i in field_set)
                     for c in caps:
                         yield rank, TurnLineup(starters, sixth, c)

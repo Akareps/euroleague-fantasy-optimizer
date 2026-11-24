@@ -699,9 +699,10 @@ def estimate_prices(players, coaches, target, data, season, rules, games, privat
         base, price = start[id(x)]
         for rnd in range(base, target):
             if x in coaches:
-                price = round(
-                    price + coach_price_change(coach_points(margin[(rnd, x["club"])]), price), 1
-                )
+                change = coach_price_change(coach_points(margin[(rnd, x["club"])]), price)
+                # Coaches share the players' floor: a loss stops at it.
+                change = max(change, min(0.0, rules.price_floor - price))
+                price = round(price + change, 1)
             else:
                 ln = boxes[rnd].get(x.get("code"))
                 played = bool(ln and ln["minutes"] > 0)

@@ -231,7 +231,8 @@ class RoundPlanner:
                 ids, coach = ids_of(sol)
                 ladder_raw[k] = local_search(sim, ids, coach, cands, current=owned, max_transfers=k)
 
-        final = self._simulator(credit, n=n_final, seed=seeds[1])
+        # Finalists are re-scored with more captain candidates than the search tries.
+        final = self._simulator(credit, n=n_final, seed=seeds[1], captain_candidates=4)
 
         def remap(ids):
             return [final.index[sim.players[i].player_id] for i in ids]
@@ -242,7 +243,8 @@ class RoundPlanner:
         )
         out = PlanResult(plan=None, hold=None, hold_first_round=None,  # type: ignore[arg-type]
                          finalists=[s[0] for s in scored])  # fmt: skip
-        log(f"\nfinalists on fresh simulations: {[round(s[0], 1) for s in scored]}")
+        # Plain floats: numpy's repr ('np.float64(...)') reads as markup to the console.
+        log(f"\nfinalists on fresh simulations: {[round(float(s[0]), 1) for s in scored]}")
         if ladder_raw:
             log("\ntransfer ladder (fresh simulations):")
             prev = None
@@ -327,7 +329,7 @@ class RoundPlanner:
             plans.setdefault("hold", (self.squad, self.coach))
         res: dict[str, list] = {k: [] for k in plans}
         for seed in seeds:
-            sim = self._simulator(credit, n=n, seed=seed)
+            sim = self._simulator(credit, n=n, seed=seed, captain_candidates=4)
             for name, (names, coach) in plans.items():
                 missing = [x for x in names if x not in sim.index]
                 if missing:
