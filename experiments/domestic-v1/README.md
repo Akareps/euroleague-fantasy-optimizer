@@ -62,7 +62,8 @@ elfantasy domestic status                       # coverage, outcomes, unresolved
 elfantasy experiment domestic snapshot --round 15
 elfantasy experiment domestic project --round 15 --evidence <snapshot>/evidence.json
 elfantasy experiment domestic backtest           # Rounds 2+ in order, held-out from Round 10
-elfantasy experiment domestic backtest --archived  # forward test: archived snapshots only
+elfantasy experiment domestic forecast --round 15  # forward test: save the forecasts before tip-off
+elfantasy experiment domestic forward            # forward test: score the saved forecasts
 ```
 
 `project` refuses to run without an explicit evidence snapshot (and one built before
@@ -93,15 +94,29 @@ development, so this is not a clean held-out result. Fantasy-points RMSE barely 
 ## Forward test
 
 [`forward_spec.yaml`](forward_spec.yaml) freezes the specification from Round 15: the
-candidate (calibration + participation) against the reference (calibration), scored only
-on snapshots archived before each round's first tip-off, decided after six such rounds
-by a rule fixed in advance. Nothing feeds the planner in the meantime.
+candidate (calibration + participation) against the reference (calibration), decided
+after six informative rounds by a rule fixed in advance. Nothing feeds the planner in
+the meantime.
+
+Before each round's first tip-off (and after its round file is written), `forecast` saves
+in `<data dir>/.../experiments/domestic-v1/forward/round_NN/<stamp>/` every variant's
+P(plays), minutes and expected score, the domestic evidence, the fitted calibration and
+class shifts, and a manifest: the time, the deadline, the code commit and whether the
+checkout was clean, the SHA-256 of the settings, of the spec, of every input file read and
+of the saved files. It refuses to run after the first tip-off, with settings other than
+the frozen ones, or (unless `--allow-uncommitted`, which never counts) with uncommitted
+code. `forward` scores the latest valid saved forecast of each finished round against its
+box scores as saved -- nothing is refitted or reprojected -- skips rounds without one,
+and applies the decision rule. A round whose candidate equals the reference (no domestic
+signal: the covered clubs play no domestic games between 22 November and 5 December, so
+Round 15 has none) is scored but is not one of the six decision rounds.
 
 ## Limits
 
 - The historical domestic boxes were downloaded after the rounds they inform: the games
-  were played before each cutoff, the downloads were not. Evidence archived before a
-  deadline exists only from Round 15, the start of the forward test.
+  were played before each cutoff, the downloads were not, and the backtest rebuilds every
+  forecast now. Forecasts saved before a deadline exist only from Round 15, the start of
+  the forward test.
 - Seven of twenty EuroLeague clubs are covered.
 - Each league's efficiency is the PIR formula: on 1 December it matched the rebuilt PIR
   on all 746 ACB rows, all 234 Israeli rows and 244 of 247 LKL rows (three off by one).

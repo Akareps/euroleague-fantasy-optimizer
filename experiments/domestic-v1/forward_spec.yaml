@@ -2,11 +2,31 @@
 #
 # Everything below is fixed until the decision. Rounds 2-14 were used while the
 # experiment was being built (including the "held-out" rounds 10-14), so they
-# support no claim; only rounds scored from evidence archived before their own
-# first tip-off count.
+# support no claim; only forecasts saved before their round's first tip-off count.
 name: domestic-v1
 frozen: "2026-12-01"
-code: the commit that adds this file  # signals, fit and application as of that commit
+amended:
+  - date: "2026-12-01"
+    before: Round 15
+    change: >
+      Review: the forecasts themselves, not only the evidence, are saved before
+      each deadline with their fits, code commit, settings and input hashes, and
+      scored unchanged (`forecast` and `forward` replace `snapshot` + `backtest
+      --archived` for this test). The question, variants, metric and thresholds
+      are unchanged.
+  - date: "2026-12-01"
+    before: Round 15
+    change: >
+      The six decision rounds are the first six informative ones: rounds whose
+      saved candidate gives at least one covered player another P(plays) than the
+      reference. That is known from the saved forecast alone, before any outcome.
+      Reason: the covered clubs play no domestic games between 22 November and 5
+      December, so Round 15 carries no domestic signal and would count as a round
+      the candidate cannot win. Uninformative rounds are still scored and reported.
+code: >
+  The commit that adds this amendment, for how signals are formed, fitted and
+  applied. Each saved forecast records the commit it was made with and whether
+  the checkout was clean; one made with uncommitted code does not count.
 settings:
   file: experiments/domestic-v1/experiment.yaml
   sha256: efac0c2dec521feace92888880935835d55de6cf8c6e36f119125deaadc02a35
@@ -24,16 +44,24 @@ question: >
 variants:
   reference: calibration                # no domestic data; fitted on earlier rounds, covered clubs
   candidate: calibration+participation  # domestic class shifts measured on top of the calibration
-  also_reported: [baseline, participation, calibration-all]  # not part of the decision
+  also_reported: [baseline, participation, calibration-all]  # saved and scored, not part of the decision
 
 protocol:
+  first_round: 15  # first tip-offs: R15 3 Dec, R16 10 Dec, R17 15 Dec, R18 17 Dec, R19 22 Dec, R20 29 Dec
   per_round: >
-    Before the round's first tip-off: `elfantasy domestic collect`, then
-    `elfantasy experiment domestic snapshot --round N`. Only a snapshot built before
-    the first tip-off, labelled "archived before the cutoff" and carrying these
-    settings counts; a round without one is skipped, not reconstructed.
-  scoring: "`elfantasy experiment domestic backtest --archived` after the round's box scores are in"
-  rounds: [15, 16, 17, 18, 19, 20]  # first tip-offs 3, 10, 15, 17, 22 and 29 December
+    After the round file (seasons/<season>/rounds/rNN.yaml) is written and before the
+    round's first tip-off: `elfantasy domestic collect`, then `elfantasy experiment
+    domestic forecast --round N`. It saves every variant's predictions with the
+    evidence, the fits, the code commit, the settings' and this spec's SHA-256 and
+    the SHA-256 of every input file it read. It may be run again before the
+    deadline (news); the latest valid one counts.
+  valid_forecast: >
+    built before the round's first tip-off; its files match the SHA-256 in its
+    manifest; settings equal to the frozen ones; made with committed code.
+    A round without one is skipped, never reconstructed.
+  scoring: >
+    `elfantasy experiment domestic forward`: the saved predictions against the
+    round's box scores, unchanged; nothing is refitted or reprojected.
   allowed_during_test: >
     Data fixes (collection, parsing, identity overrides) that do not change how
     signals are formed, fitted or applied. Anything else ends this test and
@@ -44,18 +72,21 @@ metric:
   primary: >
     Brier score of P(plays) against being dressed (in the EuroLeague box score),
     players of the covered clubs, identical rows: candidate minus reference,
-    pooled over the forward rounds' rows.
+    pooled over the scored rounds' rows.
   secondary:
     - the same per round
     - fantasy-points RMSE and top-40 on the fantasy universe (P >= 0.5 in any variant)
 
 decision:
-  when: after 6 scored forward rounds (Round 20 if none is skipped); no look-based early stop
+  rounds_required: 6  # the first six informative scored rounds from first_round; no look-based early stop
+  informative_round: the saved candidate differs from the reference for at least one covered player
+  min_rounds_better: 4
+  max_fp_rmse_worse: 0.02  # mean per round, candidate minus reference
   adopt_if_all:
     - the pooled difference is below 0
     - the 90% interval of the round bootstrap lies entirely below 0
-    - the candidate is better in at least 4 of the 6 rounds
-    - fantasy-points RMSE is no more than 0.02 worse than the reference
+    - the candidate is better in at least min_rounds_better of the rounds
+    - fantasy-points RMSE is no more than max_fp_rmse_worse worse than the reference
   adopt_means: >
     domestic participation may be proposed as a planner input, through the
     production model's usual review. It does not promote role or workload
@@ -66,9 +97,8 @@ separately: >
   The calibration control shows the baseline's own P(plays) is far too high for
   deep-bench players listed healthy: dressed 46% of the time against 97% given
   (all clubs, Rounds 2-13; 45% at the covered clubs). That is a baseline
-  question, outside this test: it goes through
-  the production model's own review on all clubs (the "calibration-all" variant
-  is the diagnostic).
+  question, outside this test: it goes through the production model's own review
+  on all clubs (the "calibration-all" variant is the diagnostic).
 
 retrospective_reference:  # 1 December rerun; not evidence for the decision
   covered_brier_mean_per_round:

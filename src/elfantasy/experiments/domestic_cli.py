@@ -4,9 +4,11 @@ snapshot   the domestic evidence for a round, as of a cutoff (saved)
 project    a round's forecast with the evidence (an explicit snapshot is required)
 backtest   every finished round in order, fitted on earlier rounds only, against
            the baseline, the no-domestic calibration control, OddsPapi and
-           OddsPapi + domestic on identical rows; ``--archived`` scores only
-           rounds with a snapshot archived before their first tip-off (the
-           forward test, ``experiments/domestic-v1/forward_spec.yaml``)
+           OddsPapi + domestic on identical rows (retrospective)
+forecast   the forward test's forecasts for a round, saved before its first
+           tip-off with their fits, versions and input hashes
+forward    the saved forecasts scored unchanged, and the spec's decision rule
+           (``experiments/domestic-v1/forward_spec.yaml``)
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ import json
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 import typer
 import yaml
@@ -26,7 +29,6 @@ from elfantasy.config import REPO_ROOT
 from elfantasy.domestic.collect import read_table
 from elfantasy.domestic.identity import read_crosswalk
 from elfantasy.experiments.domestic import (
-    EVIDENCE_SCHEMA,
     EXPERIMENT,
     DomesticSettings,
     Fit,
@@ -44,7 +46,25 @@ from elfantasy.experiments.domestic import (
     signals,
     with_availability,
 )
+from elfantasy.experiments.domestic_forward import (
+    FORECAST_VARIANTS,
+    candidate_changes,
+    code_version,
+    compact,
+    decide,
+    decision_rounds,
+    flat_rows,
+    input_hashes,
+    load_spec,
+    paired_difference,
+    pick_forecast,
+    round_metrics,
+    save_forecast,
+    score_forecast,
+    sha256_file,
+)
 from elfantasy.season.cli import ConfigOpt, RoundOpt, SeasonDirOpt, _context, _fail
+from elfantasy.season.data import SeasonDataError
 from elfantasy.season.inputs import key
 from elfantasy.season.model import SeasonModel, save_projection
 
@@ -188,37 +208,24 @@ def _out(data, *parts) -> Path:
     return out
 
 
-def _history(replay: Replay, rounds, src: Sources, cfg) -> list[dict]:
-    """Rows of earlier rounds (their own evidence as of their own deadline)."""
-    rows = []
+def _histories(replay: Replay, rounds, src: Sources, cfg) -> tuple[list[dict], list[dict]]:
+    """Earlier rounds' rows (each with its own evidence as of its own deadline):
+    the covered clubs' signals with outcomes, and every player's calibration group."""
+    dom: list[dict] = []
+    every: list[dict] = []
     for r in rounds:
         base = replay.project(r)
+        avail = replay.model.round_inputs(r).availability
         ev = src.evidence(replay.model, r, _deadline(replay.model, r), cfg)
-        sig = signals(ev, replay.model.round_inputs(r).availability, base, r, cfg)
-        rows += history_rows(
-            sig, base, r, replay.actual_minutes(r), replay.dressed(r), replay.locked(r, base)
-        )
-    return rows
+        sig = signals(ev, avail, base, r, cfg)
+        dressed = replay.dressed(r)
+        dom += history_rows(sig, base, r, replay.actual_minutes(r), dressed, replay.locked(r, base))
+        every += calibration_rows(base, avail, r, dressed, cfg)
+    return dom, every
 
 
-def archived_snapshot(
-    data, r: int, deadline: datetime, cfg: DomesticSettings
-) -> tuple[Path, dict] | None:
-    """The latest snapshot for round ``r`` built before its first tip-off from boxes
-    all downloaded before its cutoff, with these settings; None without one."""
-    found = []
-    for path in sorted(
-        (data.root / "experiments" / EXPERIMENT / f"round_{r:02d}").glob("*/evidence.json")
-    ):
-        ev = json.loads(path.read_text(encoding="utf-8"))
-        built = datetime.fromisoformat(ev["built_at"].replace("Z", "+00:00"))
-        if (ev.get("schema") == EVIDENCE_SCHEMA and ev.get("round") == r and built <= deadline
-                and ev.get("label") == "archived before the cutoff" and ev.get("settings") == asdict(cfg)):  # fmt: skip
-            found.append((built, path, ev))
-    if not found:
-        return None
-    _, path, ev = max(found, key=lambda x: x[0])
-    return path, ev
+def _history(replay: Replay, rounds, src: Sources, cfg) -> list[dict]:
+    return _histories(replay, rounds, src, cfg)[0]
 
 
 @app.command()
@@ -230,7 +237,7 @@ def snapshot(round_no: int = RoundOpt, as_of: str = AsOfOpt, settings: Path = Se
         model = SeasonModel(season, data, rules)
         cutoff = _cutoff(model, round_no, as_of)
         ev = Sources(data).evidence(model, round_no, cutoff, _settings(settings))
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, SeasonDataError) as exc:
         _fail(exc)
     out = _out(data, f"round_{round_no:02d}")
     _write(out / "evidence.json", ev)
@@ -280,7 +287,7 @@ def project(round_no: int = RoundOpt,
         exp = replay.project(round_no, availability=patched, private=private)
         m_changes = adjust_minutes(exp, sig, the_fit, round_no, role="role" in variant, workload="workload" in variant,
                                    settings=cfg, locked=replay.locked(round_no, base))  # fmt: skip
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, SeasonDataError) as exc:
         _fail(exc)
     out = _out(data, f"round_{round_no:02d}")
     exp["experiment"] = {"name": EXPERIMENT, "status": "experimental", "variant": variant, "evidence": str(evidence),
@@ -299,10 +306,11 @@ def _explain(
     base, exp, r, sig, the_fit: Fit, p_changes, m_changes, ev, calibration=None, extra=None
 ) -> dict:
     rs = str(r)
-    eb = {p.get("code"): p["proj"].get(rs) for p in base["players"]}
+    # Players without a code (not on a EuroLeague roster) cannot be paired up: left out.
+    eb = {p["code"]: p["proj"].get(rs) for p in base["players"] if p.get("code")}
     changes = []
     for p in exp["players"]:
-        q, b = p["proj"].get(rs), eb.get(p.get("code"))
+        q, b = p["proj"].get(rs), eb.get(p.get("code") or "")
         if q and b and (abs(q["play"] - b["play"]) > 1e-6 or abs(q["ev"] - b["ev"]) > 0.05):
             s = sig.get(p["code"], {})
             changes.append({"player": p["name"], "club": p["club"], "class": s.get("class"), "group": s.get("group"),
@@ -353,8 +361,6 @@ def _show_changes(explanation: dict, r: int) -> None:
 @app.command()
 def backtest(first: int = typer.Option(2, "--first"), holdout: int = typer.Option(10, "--holdout",
              help="Rounds from this one on are the held-out period."),
-             archived: bool = typer.Option(False, "--archived", help="Score only rounds with a snapshot archived "
-                                           "before their first tip-off, using that snapshot (the forward test)."),
              settings: Path = SettingsOpt, season_dir: Path = SeasonDirOpt, config: Path = ConfigOpt) -> None:  # fmt: skip
     """Every finished round in order: baseline, domestic variants, the calibration
     control, OddsPapi and OddsPapi + domestic, on identical rows."""
@@ -366,9 +372,9 @@ def backtest(first: int = typer.Option(2, "--first"), holdout: int = typer.Optio
     try:
         replay = Replay(season, data, rules)
         src = Sources(data)
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, SeasonDataError) as exc:
         _fail(exc)
-    out = _out(data, "forward" if archived else "backtest")
+    out = _out(data, "backtest")
     odds_default = REPO_ROOT / "experiments" / "oddspapi-v1" / "experiment.yaml"
     odds_cfg = ExperimentSettings.load(odds_default if odds_default.is_file() else None)
     played = [r for r in data.played_rounds() if r >= 1]
@@ -387,12 +393,7 @@ def backtest(first: int = typer.Option(2, "--first"), holdout: int = typer.Optio
         dressed = replay.dressed(r)
         act_min, act_fp = replay.actual_minutes(r), model.actuals(r)
         scored_ev, scored_sig, evidence_source = ev, sig, "rebuilt (retrospective downloads)"
-        if archived and r >= first:
-            snap = archived_snapshot(data, r, cutoff, cfg)
-            if snap is not None:
-                scored_ev, evidence_source = snap[1], str(snap[0])
-                scored_sig = signals(scored_ev, avail, base, r, cfg)
-        if r >= first and (not archived or scored_ev is not ev):
+        if r >= first:
             cal = fit_calibration(history, cfg)
             cal_all = fit_calibration(cal_history_all, cfg)
             the_fit = fit(history, cfg)
@@ -468,15 +469,16 @@ def backtest(first: int = typer.Option(2, "--first"), holdout: int = typer.Optio
         report.console.print(
             f"[dim]round {r}: {ev['rows']} domestic rows, {len(sig)} covered players[/]"
         )
-    periods = _periods(results, holdout, archived)
-    paired = {label: {f"{a} -> {b}": _paired(all_rows, a, b, rounds, covered) for a, b in PAIRS}
+    periods = _periods(results, holdout)
+    paired = {label: {f"{a} -> {b}": paired_difference(all_rows, a, b, rounds, covered) for a, b in PAIRS}
               for label, rounds in periods.items()}  # fmt: skip
-    _write(out / "evaluation.json", {"experiment": EXPERIMENT, "settings": asdict(cfg), "archived": archived,
-                                     "rounds": results, "paired_covered": paired,
-                                     "note": "Without --archived the domestic boxes were downloaded after these rounds "
-                                             "(retrospective): the games happened before each cutoff, the downloads "
-                                             "did not. Rounds 10+ were looked at while the experiment was being "
-                                             "developed: no clean held-out claim."})  # fmt: skip
+    _write(out / "evaluation.json", {"experiment": EXPERIMENT, "settings": asdict(cfg), "rounds": results,
+                                     "paired_covered": paired,
+                                     "note": "The domestic boxes were downloaded after these rounds (retrospective): "
+                                             "the games happened before each cutoff, the downloads did not, and every "
+                                             "forecast is rebuilt now. Rounds 10+ were looked at while the experiment "
+                                             "was being developed: no clean held-out claim. The forward test is "
+                                             "`forecast` + `forward`."})  # fmt: skip
     with (out / "rows.jsonl").open("w", encoding="utf-8") as fh:
         for x in all_rows:
             fh.write(json.dumps(x, default=float) + "\n")
@@ -484,44 +486,12 @@ def backtest(first: int = typer.Option(2, "--first"), holdout: int = typer.Optio
     report.console.print(f"[dim]saved {out}[/]")
 
 
-def _periods(results: list[dict], holdout: int, archived: bool) -> dict[str, set[int]]:
-    if archived:
-        return {"forward": {r["round"] for r in results}} if results else {}
+def _periods(results: list[dict], holdout: int) -> dict[str, set[int]]:
     out = {
         "development": {r["round"] for r in results if not r["heldout"]},
         "held-out": {r["round"] for r in results if r["heldout"]},
     }
     return {k: v for k, v in out.items() if v}
-
-
-def _paired(rows: list[dict], a: str, b: str, rounds: set[int], clubs: set[str],
-            n_boot: int = 2000) -> dict:  # fmt: skip
-    """Brier difference (b minus a; negative: b is better) on the covered clubs'
-    rows of these rounds: pooled per row, per round, and a 90% interval from a
-    bootstrap over rounds (rows of one round are not independent)."""
-    import numpy as np
-
-    xs = [x for x in rows if x["round"] in rounds and x["club"] in clubs and f"{b}_play" in x]
-    if not xs:
-        return {"n": 0}
-    d = np.array(
-        [(x[f"{b}_play"] - x["dressed"]) ** 2 - (x[f"{a}_play"] - x["dressed"]) ** 2 for x in xs]
-    )
-    rnd = np.array([x["round"] for x in xs])
-    per_round = {int(r): float(d[rnd == r].mean()) for r in sorted(set(rnd.tolist()))}
-    rng = np.random.default_rng(0)
-    keys = list(per_round)
-    sums = {r: float(d[rnd == r].sum()) for r in keys}
-    counts = {r: int((rnd == r).sum()) for r in keys}
-    boot = []
-    for _ in range(n_boot):
-        pick = rng.choice(keys, len(keys))
-        boot.append(sum(sums[r] for r in pick) / sum(counts[r] for r in pick))
-    lo, hi = np.percentile(boot, [5, 95])
-    return {"n": len(xs), "changed": int(sum(abs(x[f"{b}_play"] - x[f"{a}_play"]) > 1e-9 for x in xs)),
-            "mean_diff": float(d.mean()), "ci90_rounds": [float(lo), float(hi)],
-            "rounds_better": sum(v < -1e-12 for v in per_round.values()),
-            "rounds_worse": sum(v > 1e-12 for v in per_round.values()), "per_round": per_round}  # fmt: skip
 
 
 def _table(title: str, rs: list[dict], names: list[str]) -> Table:
@@ -554,22 +524,7 @@ def _table(title: str, rs: list[dict], names: list[str]) -> Table:
     return table
 
 
-def _summary(results: list[dict], periods: dict[str, set[int]], paired: dict) -> None:
-    domestic = ["baseline", "participation", *MINUTES_VARIANTS]
-    control = [
-        "baseline",
-        "calibration",
-        "participation",
-        "calibration+participation",
-        "calibration-all",
-    ]
-    for label, rounds in periods.items():
-        rs = [r for r in results if r["round"] in rounds]
-        span = f"rounds {min(rounds)}-{max(rounds)}"
-        report.console.print(_table(f"domestic-v1, {label} {span} (mean per round)", rs, domestic))
-        report.console.print(
-            _table(f"Calibration control, {label} {span} (mean per round)", rs, control)
-        )
+def _paired_table(paired: dict) -> Table:
     table = Table(title="Paired, covered clubs: Brier of the second minus the first (negative = better)",
                   header_style="bold")  # fmt: skip
     for col in (
@@ -588,7 +543,26 @@ def _summary(results: list[dict], periods: dict[str, set[int]], paired: dict) ->
                 table.add_row(label, name, str(p["n"]), str(p["changed"]), f"{p['mean_diff']:+.4f}",
                               f"{p['ci90_rounds'][0]:+.4f} .. {p['ci90_rounds'][1]:+.4f}",
                               f"{p['rounds_better']}/{p['rounds_worse']} of {len(p['per_round'])}")  # fmt: skip
-    report.console.print(table)
+    return table
+
+
+def _summary(results: list[dict], periods: dict[str, set[int]], paired: dict) -> None:
+    domestic = ["baseline", "participation", *MINUTES_VARIANTS]
+    control = [
+        "baseline",
+        "calibration",
+        "participation",
+        "calibration+participation",
+        "calibration-all",
+    ]
+    for label, rounds in periods.items():
+        rs = [r for r in results if r["round"] in rounds]
+        span = f"rounds {min(rounds)}-{max(rounds)}"
+        report.console.print(_table(f"domestic-v1, {label} {span} (mean per round)", rs, domestic))
+        report.console.print(
+            _table(f"Calibration control, {label} {span} (mean per round)", rs, control)
+        )
+    report.console.print(_paired_table(paired))
     odds = [r for r in results if "oddspapi" in r["variants"]]
     if odds:
         names = ["baseline", "participation", "oddspapi", "oddspapi+participation"]
@@ -600,3 +574,211 @@ def _summary(results: list[dict], periods: dict[str, set[int]], paired: dict) ->
     for rnd, c in flagged:
         report.console.print(f"[yellow]Round {rnd}: {c['name']} ({c['club']}) listed out, played "
                              f"{c['minutes'] or 0:.0f} domestic minutes on {c['played_on']} (kept out)[/]")  # fmt: skip
+
+
+# ------------------------------------------------------------------ forward test
+SpecOpt = typer.Option(
+    None, "--spec", help="Forward-test spec (default experiments/domestic-v1/forward_spec.yaml)."
+)
+
+
+def _spec_path(path) -> Path:
+    return Path(path) if path else REPO_ROOT / "experiments" / EXPERIMENT / "forward_spec.yaml"
+
+
+def _forecast_inputs(season, data, r: int, settings_path: Path, spec_path: Path) -> list[Path]:
+    """The files a forecast reads: round files, box scores and price lists so far,
+    the schedule, the player pool, the domestic tables and crosswalk, settings, spec."""
+    from elfantasy.season.inputs import round_file
+
+    dom = data.root / "domestic"
+    paths = [round_file(season.root, n) for n in range(1, r + 1)]
+    paths += [data.box_file(n) for n in range(1, r)] + [
+        data.price_list_file(n) for n in range(1, r + 1)
+    ]
+    paths += [data.games_file, data.prior_dir / "joined.json", dom / "tables" / "games.jsonl",
+              dom / "tables" / "player_lines.jsonl", dom / "identity" / "crosswalk.json",
+              season.root / "domestic_crosswalk.yaml", settings_path, spec_path]  # fmt: skip
+    return [x for x in paths if x.is_file() or x == round_file(season.root, r)]
+
+
+@app.command()
+def forecast(round_no: int = RoundOpt, spec: Path = SpecOpt,
+             allow_uncommitted: bool = typer.Option(False, "--allow-uncommitted",
+                                                    help="Save even with uncommitted code (it will not count)."),
+             season_dir: Path = SeasonDirOpt, config: Path = ConfigOpt) -> None:  # fmt: skip
+    """Save the forward test's forecasts for a round, before its first tip-off:
+    every variant's predictions, the evidence, the fits, the code commit and the
+    SHA-256 of every input. `forward` later scores them unchanged."""
+    from elfantasy.season.inputs import round_file
+
+    rules, season, data = _context(season_dir, config)
+    spec_path = _spec_path(spec)
+    settings_path = REPO_ROOT / "experiments" / EXPERIMENT / "experiment.yaml"
+    try:
+        doc = load_spec(spec_path)
+        settings_sha = sha256_file(settings_path)
+        if settings_sha != doc["settings"]["sha256"]:
+            raise ValueError("experiment.yaml differs from the settings frozen in the spec")
+        code = code_version(REPO_ROOT)
+        if not code["clean"] and not allow_uncommitted:
+            changed = ", ".join(code["changed"][:5] or ["git unavailable"])
+            raise ValueError(
+                f"uncommitted code or settings ({changed}): commit first, or it would not count"
+            )
+        if not round_file(season.root, round_no).is_file():
+            raise ValueError(
+                f"no {round_file(season.root, round_no).name}: write the round's availability first"
+            )
+        cfg = _settings(None)
+        replay = Replay(season, data, rules)
+        model = replay.model
+        deadline = _deadline(model, round_no)
+        now = datetime.now(timezone.utc)
+        if now >= deadline:
+            raise ValueError(
+                f"Round {round_no} started at {deadline:%Y-%m-%d %H:%M} UTC: too late to forecast it"
+            )
+        src = Sources(data)
+        ev = src.evidence(model, round_no, now, cfg)
+        earlier = [r for r in data.played_rounds() if r < round_no]
+        history, history_all = _histories(replay, earlier, src, cfg)
+        cal, cal_all = fit_calibration(history, cfg), fit_calibration(history_all, cfg)
+        fit_base, fit_cal = fit(history, cfg), fit(history, cfg, calibration=cal)
+        base = replay.project(round_no)
+        avail = model.round_inputs(round_no).availability
+        sig = signals(ev, avail, base, round_no, cfg)
+        covered = covered_clubs()
+        how: dict[str, dict[str, Any]] = {"participation": {"the_fit": fit_base, "clubs": covered},
+               "calibration": {"calibration": cal, "clubs": covered},
+               "calibration+participation": {"calibration": cal, "the_fit": fit_cal, "clubs": covered},
+               "calibration-all": {"calibration": cal_all}}  # fmt: skip
+        projections, changes = {"baseline": base}, {}
+        for name, kw in how.items():
+            patched, changes[name] = shifted_availability(
+                avail, base, round_no, settings=cfg, sig=sig, **kw
+            )
+            projections[name] = (
+                replay.project(round_no, availability=patched)
+                if changes[name]
+                else copy.deepcopy(base)
+            )
+        built = datetime.now(timezone.utc)
+        if built >= deadline:
+            raise ValueError("the round started while the forecast was being made: not saved")
+    except (ValueError, OSError, SeasonDataError) as exc:
+        _fail(exc)
+    ref, cand = doc["variants"]["reference"], doc["variants"]["candidate"]
+    out = _out(data, "forward", f"round_{round_no:02d}")
+    explanation = _explain(base, projections[cand], round_no, sig, fit_cal, changes[cand], [], ev,
+                           calibration=cal, extra={"changes_per_variant": {n: len(c) for n, c in changes.items()}})  # fmt: skip
+    manifest = save_forecast(
+        out,
+        forecasts={n: compact(projections[n], round_no, sig) for n in FORECAST_VARIANTS},
+        evidence=ev,
+        fits={
+            "history_rounds": earlier,
+            "calibration": cal,
+            "calibration_all": cal_all,
+            "fit": asdict(fit_base),
+            "fit_on_calibration": asdict(fit_cal),
+        },  # fmt: skip
+        explanation=explanation,
+        manifest={
+            "experiment": EXPERIMENT,
+            "round": round_no,
+            "built_at": built.isoformat(),
+            "cutoff": ev["cutoff"],
+            "deadline": deadline.isoformat(),
+            "reference": ref,
+            "candidate": cand,
+            "evidence_label": ev["label"],
+            "settings": asdict(cfg),
+            "settings_sha256": settings_sha,
+            "spec_sha256": sha256_file(spec_path),
+            "code": code,
+            "inputs": input_hashes(
+                _forecast_inputs(season, data, round_no, settings_path, spec_path), REPO_ROOT
+            ),
+        },  # fmt: skip
+    )
+    _show_changes(explanation, round_no)
+    commit = (code["commit"] or "unknown")[:10] + (
+        "" if code["clean"] else " (uncommitted: will not count)"
+    )
+    report.console.print(f"Round {round_no} forecasts saved {built:%Y-%m-%d %H:%M} UTC, before the first tip-off at "
+                         f"{deadline:%Y-%m-%d %H:%M} UTC; code {commit}; {len(manifest['inputs'])} inputs hashed")  # fmt: skip
+    report.console.print(f"[dim]{out}[/]")
+
+
+@app.command()
+def forward(
+    spec: Path = SpecOpt, season_dir: Path = SeasonDirOpt, config: Path = ConfigOpt
+) -> None:
+    """Score the forecasts `forecast` saved before each round, unchanged, and apply
+    the spec's decision rule; rounds without a valid saved forecast are skipped."""
+    rules, season, data = _context(season_dir, config)
+    try:
+        doc = load_spec(_spec_path(spec))
+        model = SeasonModel(season, data, rules)
+        played = [r for r in data.played_rounds() if r >= int(doc["protocol"]["first_round"])]
+    except (ValueError, OSError, SeasonDataError, KeyError) as exc:
+        _fail(exc)
+    ref, cand = doc["variants"]["reference"], doc["variants"]["candidate"]
+    covered = covered_clubs()
+    root = data.root / "experiments" / EXPERIMENT / "forward"
+    results, rows, skipped = [], [], []
+    for r in played:
+        folder, rejected = pick_forecast(
+            root / f"round_{r:02d}", _deadline(model, r), doc["settings"]["sha256"]
+        )
+        if folder is None:
+            skipped.append({"round": r, "rejected": rejected})
+            continue
+        saved = json.loads((folder / "forecasts.json").read_text(encoding="utf-8"))
+        boxes = data.boxes([r])[r]
+        minutes = {k: v["minutes"] for k, v in boxes.items() if v["minutes"] > 0}
+        scored = score_forecast(saved, r, model.actuals(r), minutes, set(boxes))
+        results.append({"round": r, "forecast": folder.name, "variants": round_metrics(scored, covered),
+                        "candidate_changes": candidate_changes(scored, ref, cand, covered)})  # fmt: skip
+        rows += flat_rows(scored)
+    need = int(doc["decision"]["rounds_required"])
+    decided = decision_rounds(results, need)
+    rounds = {x["round"] for x in decided}
+    paired = {f"{a} -> {b}": paired_difference(rows, a, b, rounds, covered) for a, b in PAIRS}
+    key_pair = paired_difference(rows, ref, cand, rounds, covered)
+    decision = decide(decided, key_pair, {**doc["decision"], "reference": ref, "candidate": cand})
+    out = _out(data, "forward", "evaluation")
+    _write(out / "evaluation.json", {"experiment": EXPERIMENT, "spec": doc, "rounds": results, "skipped": skipped,
+                                     "decision_rounds": sorted(rounds), "paired_covered": paired,
+                                     "decision": decision})  # fmt: skip
+    with (out / "rows.jsonl").open("w", encoding="utf-8") as fh:
+        for x in rows:
+            fh.write(json.dumps(x, default=float) + "\n")
+    for s in skipped:
+        why = (
+            "; ".join(f"{x['folder']}: {x['reason']}" for x in s["rejected"]) or "no forecast saved"
+        )
+        report.console.print(f"[yellow]Round {s['round']} skipped: {why}[/]")
+    for x in results:
+        if not x["candidate_changes"]:
+            report.console.print(f"[dim]Round {x['round']}: the candidate equals the reference (no domestic "
+                                 "signal): scored, not one of the decision rounds[/]")  # fmt: skip
+    if results:
+        names = [
+            "baseline",
+            "calibration",
+            "participation",
+            "calibration+participation",
+            "calibration-all",
+        ]
+        span = ", ".join(str(x["round"]) for x in results)
+        report.console.print(
+            _table(f"Forward test, saved forecasts (rounds {span}), mean per round", results, names)
+        )
+        report.console.print(_paired_table({"forward": paired}))
+    report.console.print(f"Decision ({ref} -> {cand}): {decision['status']}, {decision['rounds_scored']} of "
+                         f"{decision['rounds_required']} rounds scored")  # fmt: skip
+    for name, ok in decision.get("checks", {}).items():
+        report.console.print(f"  {'yes' if ok else 'no'}: {name}")
+    report.console.print(f"[dim]saved {out}[/]")
