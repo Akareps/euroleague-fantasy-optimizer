@@ -1,0 +1,12 @@
+# Reviewed domestic -> EuroLeague player matches (`elfantasy domestic match`).
+# Automatic matches (exact name, or surname + first name unique at the club on the game
+# date) need no entry. Add one to settle an unresolved or wrong match:
+#
+#   players:
+#     acb:                       # provider: acb, ibba or lkl
+#       "30003361": {el_code: "012345", note: "checked by hand"}
+#       "30000001": {el_code: null, note: "not the EuroLeague player of the same name"}
+#
+# Keys are the provider's player ids: ACB licence, Israeli season registration
+# (it changes every season), LKL slug.
+players: {}

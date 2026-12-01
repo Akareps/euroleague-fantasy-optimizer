@@ -12,6 +12,7 @@ from rich.table import Table
 
 from elfantasy import report
 from elfantasy.config import REPO_ROOT
+from elfantasy.experiments.domestic_cli import app as domestic_app
 from elfantasy.experiments.hierarchical_cli import app as hierarchical_app
 from elfantasy.experiments.news_cli import app as news_app
 from elfantasy.experiments.oddspapi import (
@@ -40,6 +41,7 @@ odds_app = typer.Typer(no_args_is_help=True, help="OddsPapi v1: conservative pla
 app.add_typer(odds_app, name="oddspapi")
 app.add_typer(hierarchical_app, name="hierarchical")
 app.add_typer(news_app, name="news")
+app.add_typer(domestic_app, name="domestic")
 SettingsOpt = typer.Option(None, "--settings", help="Experiment YAML (independent of season.yaml).")
 SnapshotOpt = typer.Option(
     None, "--snapshot", help="Saved OddsPapi snapshot; missing = own model only."

@@ -1,0 +1,15 @@
+name: domestic-v1
+status: experimental
+# Provisional starting values: windows and shrinkage, not effect sizes. The effects
+# themselves (how P(plays) moves for each participation class, the role and workload
+# slopes) are fitted on earlier rounds only, every round. Promote nothing before
+# forward testing on evidence archived before the deadline.
+lookback_days: 10          # domestic games considered before the cutoff
+return_window_days: 7      # a domestic appearance this recent counts as a return
+absence_window_days: 6     # the club's latest domestic game must be this recent to count
+doubt_threshold: 0.9       # P(plays) in the round file below this = listed doubtful or out
+prior_n: 8.0               # pseudo-players at the baseline's own rate behind each class rate
+min_class_n: 3             # fewer earlier players in a class: no adjustment
+workload_hours: 72.0       # domestic minutes this long before the EuroLeague game
+ridge: 400.0               # minutes^2 of shrinkage behind the role and workload slopes
+max_minutes_shift: 6.0     # cap on the minutes change for one player

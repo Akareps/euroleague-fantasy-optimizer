@@ -26,6 +26,7 @@ from elfantasy.config import load_settings
 from elfantasy.data.fantasy import load_squad_yaml, write_price_template
 from elfantasy.data.sample import build_sample_dataset
 from elfantasy.dataset import Dataset
+from elfantasy.domestic.cli import app as domestic_app
 from elfantasy.experiments.cli import app as experiment_app
 from elfantasy.optimize.squad import InfeasibleError
 from elfantasy.pipeline import Pipeline
@@ -38,6 +39,7 @@ app = typer.Typer(
 )
 app.add_typer(season_app, name="season")
 app.add_typer(experiment_app, name="experiment")
+app.add_typer(domestic_app, name="domestic")
 
 
 def _setup_logging(verbose: bool) -> None:

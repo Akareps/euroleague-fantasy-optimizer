@@ -309,6 +309,17 @@ every pick (exploratory only) and on picks known before tip-off; verified
 pre-deadline copies start with Round 13. No bump feeds the projections or the
 planner.
 
+`elfantasy domestic collect` adds the domestic-league box scores of the clubs three
+free sources cover: Spain (Barcelona, Baskonia, Real Madrid, Valencia), Israel
+(Maccabi and Hapoel Tel Aviv) and Lithuania (Žalgiris). It runs incrementally, keeps
+every response with its provenance, records failed, unfinished and missing games
+as such, quarantines box scores that fail its checks, and matches each domestic
+player to a EuroLeague player registered with that club; each game counts only if
+he was registered there on its date (`elfantasy domestic status` lists what is
+unresolved). The opt-in `elfantasy experiment domestic` experiment uses it; see
+[`experiments/domestic-v1`](experiments/domestic-v1/README.md), which is in a
+frozen forward test from Round 15. Nothing feeds the production model.
+
 Its model starts from a preseason prior (last season, opening prices, named
 role evidence), updates on every game played, and calibrates against
 re-projections of every past round made with only the information available

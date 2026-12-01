@@ -1,0 +1,79 @@
+# domestic-v1 forward test: frozen 1 December 2026, before Round 15.
+#
+# Everything below is fixed until the decision. Rounds 2-14 were used while the
+# experiment was being built (including the "held-out" rounds 10-14), so they
+# support no claim; only rounds scored from evidence archived before their own
+# first tip-off count.
+name: domestic-v1
+frozen: "2026-12-01"
+code: the commit that adds this file  # signals, fit and application as of that commit
+settings:
+  file: experiments/domestic-v1/experiment.yaml
+  sha256: efac0c2dec521feace92888880935835d55de6cf8c6e36f119125deaadc02a35
+fixed_in_code:
+  evidence_schema: 2
+  listed_out: P(plays) <= 0.02 in the round file is never moved; a recent domestic game is only reported
+  role_tiers: {deep: "< 8", fringe: "8-15", rotation: ">= 15"}  # baseline minutes if he plays
+  calibration_groups: injury category (doubtful / healthy) x role tier
+  israeli_final: a score and 3 hours after tip-off (next day without a time), and the box passes the checks
+
+question: >
+  Does domestic participation improve P(plays) beyond a calibration that uses
+  only the round file's injury category and the player's role tier?
+
+variants:
+  reference: calibration                # no domestic data; fitted on earlier rounds, covered clubs
+  candidate: calibration+participation  # domestic class shifts measured on top of the calibration
+  also_reported: [baseline, participation, calibration-all]  # not part of the decision
+
+protocol:
+  per_round: >
+    Before the round's first tip-off: `elfantasy domestic collect`, then
+    `elfantasy experiment domestic snapshot --round N`. Only a snapshot built before
+    the first tip-off, labelled "archived before the cutoff" and carrying these
+    settings counts; a round without one is skipped, not reconstructed.
+  scoring: "`elfantasy experiment domestic backtest --archived` after the round's box scores are in"
+  rounds: [15, 16, 17, 18, 19, 20]  # first tip-offs 3, 10, 15, 17, 22 and 29 December
+  allowed_during_test: >
+    Data fixes (collection, parsing, identity overrides) that do not change how
+    signals are formed, fitted or applied. Anything else ends this test and
+    starts domestic-v2 with a new specification.
+  planner: none. Nothing from the experiment feeds the planner during the test.
+
+metric:
+  primary: >
+    Brier score of P(plays) against being dressed (in the EuroLeague box score),
+    players of the covered clubs, identical rows: candidate minus reference,
+    pooled over the forward rounds' rows.
+  secondary:
+    - the same per round
+    - fantasy-points RMSE and top-40 on the fantasy universe (P >= 0.5 in any variant)
+
+decision:
+  when: after 6 scored forward rounds (Round 20 if none is skipped); no look-based early stop
+  adopt_if_all:
+    - the pooled difference is below 0
+    - the 90% interval of the round bootstrap lies entirely below 0
+    - the candidate is better in at least 4 of the 6 rounds
+    - fantasy-points RMSE is no more than 0.02 worse than the reference
+  adopt_means: >
+    domestic participation may be proposed as a planner input, through the
+    production model's usual review. It does not promote role or workload
+    (no gain in development or held-out rounds) or the calibration alone.
+  otherwise: no demonstrated value beyond calibration; domestic-v1 stays out of the planner.
+
+separately: >
+  The calibration control shows the baseline's own P(plays) is far too high for
+  deep-bench players listed healthy: dressed 46% of the time against 97% given
+  (all clubs, Rounds 2-13; 45% at the covered clubs). That is a baseline
+  question, outside this test: it goes through
+  the production model's own review on all clubs (the "calibration-all" variant
+  is the diagnostic).
+
+retrospective_reference:  # 1 December rerun; not evidence for the decision
+  covered_brier_mean_per_round:
+    rounds_2_9: {baseline: 0.1771, calibration: 0.1073, participation: 0.1096, calibration+participation: 0.0965}
+    rounds_10_14: {baseline: 0.1837, calibration: 0.0915, participation: 0.0926, calibration+participation: 0.0836}
+  paired_calibration_to_candidate:
+    rounds_2_9: {mean: -0.0108, ci90_rounds: [-0.0143, -0.0073], rounds_better: 8 of 8}
+    rounds_10_14: {mean: -0.0080, ci90_rounds: [-0.0117, -0.0045], rounds_better: 5 of 5}
