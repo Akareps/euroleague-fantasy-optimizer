@@ -292,7 +292,9 @@ Parsed rows go into JSON-lines tables:
 - **odds_markets:** EuroLeague over/under and handicap consensus.
 - **injuries:** the injury tracker.
 - **news:** RotoWire items.
-- **prices_public:** the public fantasy price list.
+- **prices_public:** the public fantasy price list. The last capture before a
+  round prices that round's buys (names matched to the pool's); a replay of an
+  earlier round never sees a later list.
 - **tips:** Basketball Sphere's "best picks" for each round (names, clubs and
   prices only), re-read until the round is over.
 

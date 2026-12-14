@@ -84,9 +84,13 @@ class SeasonData:
         return out
 
     def price_lists(self, season: SeasonInputs) -> dict[int, dict[Key, float]]:
-        """Published price lists by the round they are valid for (not round 1:
-        opening prices come with the prior)."""
-        out = {}
+        """Price lists by the round they are valid for (not round 1: opening
+        prices come with the prior): the published lists in ``prices/`` and,
+        for every other round, the last public list archived for it (captured
+        before the round's last game day: ``round_of_capture``), its names
+        matched to the pool's. Without these, a buy on the opening list was
+        priced by replaying estimated changes from the last list on disk."""
+        out: dict[int, dict[Key, float]] = {}
         for f in sorted((self.root / "prices").glob("round_[0-9][0-9].csv")):
             rnd = int(f.stem.split("_")[1])
             with f.open(encoding="utf-8") as fh:
@@ -94,6 +98,18 @@ class SeasonData:
                     key(season.clubs.get(r["club"], r["club"]), r["player"]): float(r["price"])
                     for r in csv.DictReader(fh)
                 }
+        by_round: dict[int, list[dict]] = {}
+        for r in self._public_prices():
+            by_round.setdefault(r["round"], []).append(r)
+        pool_file = self.prior_dir / "joined.json"
+        pool = json.loads(pool_file.read_text(encoding="utf-8")) if pool_file.is_file() else []
+        for rnd, rows in by_round.items():
+            if rnd < 2 or rnd in out:  # a list on disk for the round wins
+                continue
+            last = max(r["captured_at"] for r in rows)
+            out[rnd] = match_public_prices(
+                [r for r in rows if r["captured_at"] == last], pool, season
+            )
         return out
 
     def played_rounds(self) -> list[int]:
@@ -269,6 +285,15 @@ class SeasonData:
                     cands = [scored[0][1]]
                     claimed.add(scored[0][1]["code"])
             if not cands:
+                # The feed can drop a mover's earlier registration (Kamenjas's at
+                # Dubai, December): the same exact name registered at one other
+                # club is him. Otherwise he would stay as a second, code-less
+                # player of the same name at his old club.
+                elsewhere = {r["code"]: r for r in roster if normalise_name(r["name"]) == want}
+                if len(elsewhere) == 1 and next(iter(elsewhere)) not in claimed:
+                    cands = list(elsewhere.values())
+                    claimed.add(cands[0]["code"])
+            if not cands:
                 unmatched.append(f"{row['player']} ({club})")
                 rec["code"] = None
                 out.append(rec)
@@ -399,6 +424,51 @@ def registration_history(people: list[dict]) -> dict[str, list[dict]]:
         )
     for stints in out.values():
         stints.sort(key=lambda s: s["from"] or "")
+    return out
+
+
+NAME_SUFFIXES = {"jr", "sr", "ii", "iii", "iv"}
+
+
+def _surname(name: str) -> str | None:
+    """The last word of the family name as written ("SURNAME, Name" or
+    "Name Surname", suffixes such as IV dropped). normalise_name sorts the
+    words, so it cannot say which one is the surname."""
+    base = name.partition(",")[0] if "," in name else name
+    words = [normalise_name(w) for w in base.replace("-", " ").split()]
+    words = [w for w in words if w and w not in NAME_SUFFIXES]
+    return words[-1] if words else None
+
+
+def match_public_prices(
+    rows: list[dict], pool: list[dict], season: SeasonInputs
+) -> dict[Key, float]:
+    """One public list's prices, keyed by the pool's names: the same name at
+    that club, else the one pool player who has been at that club with the
+    same surname ("Olek" / Aleksander Balcerowski, Lonnie Walker / Lonnie
+    Walker IV). A row that fits no one, or more than one, keeps its own
+    spelling, which names nobody: that player keeps his estimated price."""
+    at_club: dict[str, set[str]] = {}
+    for p in pool:
+        for c in {p["club"], *(s["club"] for s in p.get("registrations") or [])}:
+            at_club.setdefault(c, set()).add(p["name"])
+    out: dict[Key, float] = {}
+    pending = []
+    for r in rows:
+        if r.get("price") is None:
+            continue
+        club = season.clubs.get(r["club"], r["club"])
+        names = at_club.get(club, set())
+        if key(club, r["player"]) in {key(club, n) for n in names}:
+            out[key(club, r["player"])] = float(r["price"])
+        else:
+            pending.append((club, r))
+    for club, r in pending:
+        same = [
+            n for n in at_club.get(club, set())
+            if _surname(n) == _surname(r["player"]) and key(club, n) not in out
+        ]  # fmt: skip
+        out.setdefault(key(club, same[0] if len(same) == 1 else r["player"]), float(r["price"]))
     return out
 
 

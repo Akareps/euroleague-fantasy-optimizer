@@ -134,3 +134,52 @@ totals:  # expected game total from over/under lines (BetExplorer, 24 Nov 11:15)
     OLY-HTA: 170.4
     PAM-PAN: 176.0
     RED-VIR: 172.8
+
+injured_out:  # missed Round 14 through injury, illness or suspension (box scores 2 Dec); coach decisions left out
+  - {club: ASV, player: Juhann Begarin}
+  - {club: BAR, player: Josh Nebo}
+  - {club: BAR, player: Kevin Punter}
+  - {club: BAR, player: Tosan Evbuomwan}
+  - {club: BAR, player: Umoja Gibson}
+  - {club: BAR, player: Yoan Makoundou}
+  - {club: BAS, player: Kenneth Faried}
+  - {club: BAS, player: Marcio Santos}
+  - {club: BAS, player: Tadas Sedekerskis}
+  - {club: BES, player: Berk Ugurlu}
+  - {club: BES, player: Eugene Omoruyi}
+  - {club: BES, player: Jaylen Nowell}
+  - {club: BES, player: Wenyen Gabriel}
+  - {club: DUB, player: Davis Bertans}
+  - {club: DUB, player: Klemen Prepelic}
+  - {club: DUB, player: Kosta Kondic}
+  - {club: HTA, player: Bar Timor}
+  - {club: HTA, player: Bruno Caboclo}
+  - {club: IST, player: Bruno Fernando}
+  - {club: IST, player: Isaia Cordinier}
+  - {club: IST, player: Mike James}
+  - {club: MAD, player: Facundo Campazzo}
+  - {club: MAD, player: Gabriel Deck}
+  - {club: MAD, player: Mikael Jantunen}
+  - {club: MAD, player: Usman Garuba}
+  - {club: MIL, player: Alec Peters}
+  - {club: MIL, player: Devin Booker}
+  - {club: MIL, player: Leandro Bolmaro}
+  - {club: MUN, player: Justus Hollatz}
+  - {club: OLY, player: Jean Montero}
+  - {club: OLY, player: Nikolaos Plotas}
+  - {club: OLY, player: Tyler Dorsey}
+  - {club: PAM, player: Jasiel Rivero}
+  - {club: PAM, player: Nathan Reuvers}
+  - {club: PAN, player: Eleftherios Mantzoukas}
+  - {club: PAN, player: Kostas Sloukas}
+  - {club: PAR, player: Derek Willis}
+  - {club: PAR, player: Ethan Thompson}
+  - {club: PAR, player: Lamar Stevens}
+  - {club: PAR, player: Luca Vildoza}
+  - {club: RED, player: Stefan Miljenovic}
+  - {club: TEL, player: Iffe Lundberg}
+  - {club: ULK, player: Braxton Key}
+  - {club: ULK, player: Nicolo Melli}
+  - {club: VIR, player: Bobi Klintman}
+  - {club: VIR, player: Davide Casarin}
+  - {club: ZAL, player: Nigel Williams-Goss}

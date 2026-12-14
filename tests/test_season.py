@@ -26,6 +26,7 @@ from elfantasy.season.model import (
     estimate_prices,
     fit_calibration,
     garbage_minutes,
+    price_record,
     team_round,
     update_with_evidence,
 )
@@ -44,7 +45,7 @@ class TestCommittedInputs:
     def test_the_season_file_loads(self):
         s = load_season(SEASON)
         assert s.code == "E2026" and s.previous_code == "E2025"
-        assert len(s.clubs) == len(s.outrights) == 20
+        assert len(set(s.clubs.values())) == len(s.outrights) == 20  # a club may have aliases
         assert set(s.clubs.values()) == set(s.outrights)
         assert s.evidence.k_min_strong == 0.5 and s.evidence.recency == 1.3
 
@@ -618,6 +619,63 @@ def test_a_transfer_takes_the_active_registration_not_the_stale_list_club(tmp_pa
         {"club": "ULK", "from": "2026-08-01", "until": "2026-11-16"},
         {"club": "PAR", "from": "2026-11-16", "until": None},
     ]
+
+
+def test_a_mover_whose_old_registration_left_the_feed_is_still_one_player(tmp_path):
+    # December: the feed lists Kamenjas at Baskonia only, not his Dubai stint.
+    season, data = _roster_data(tmp_path, [
+        _person("008325", "KAMENJAS, KENAN", "BAS", "2026-11-13T11:03:35"),
+        _person("007000", "SILVA, CHRIS", "PAR", "2026-11-16T10:00:00"),
+    ])  # fmt: skip
+    _, unmatched, report = data.join_prior(season)
+    rows = json.loads((data.prior_dir / "joined.json").read_text())
+    assert [(r["name"], r["club"], r["code"]) for r in rows] == [
+        ("Kenan Kamenjas", "BAS", "008325"), ("Chris Silva", "PAR", "007000")]  # fmt: skip
+    assert unmatched == [] and report["added"] == []
+    assert report["moved"] == ["Kenan Kamenjas (DUB -> BAS)", "Chris Silva (ULK -> PAR)"]
+
+
+def test_public_lists_price_every_player_for_the_round_they_were_captured_for(tmp_path):
+    season = load_season(SEASON)
+    data = SeasonData(tmp_path)
+    data.prior_dir.mkdir(parents=True)
+
+    def player(name, club, price, **kw):
+        return {"name": name, "club": club, "pos": "G", "price": price, "code": name[:3], **kw}
+
+    pool = [player("Carlik Jones", "PAR", 12.0), player("Aleksander Balcerowski", "BAR", 7.0),
+            player("Duane Washington", "MUN", 9.0), player("Nate Brown", "ASV", 5.0),
+            player("Tim Brown", "ASV", 5.0),
+            player("Kenan Kamenjas", "BAS", 6.0, registrations=[
+                {"club": "DUB", "from": "2026-08-12", "until": "2026-09-17"},
+                {"club": "BAS", "from": "2026-11-13", "until": None}])]  # fmt: skip
+    (data.prior_dir / "joined.json").write_text(json.dumps(pool), encoding="utf-8")
+    data.games_file.write_text(json.dumps({"data": [
+        {"identifier": f"G{r}{d}", "round": r, "localDate": f"2026-12-{d:02d}T20:00:00", "played": False}
+        for r, days in ((15, (3, 4)), (16, (10, 11))) for d in days]}))  # fmt: skip
+    rows = [("2026-12-02T13:53:01+00:00", "Carlik Jones", "Partizan", 15.3),
+            ("2026-12-09T08:00:00+00:00", "Carlik Jones", "Partizan", 15.7),
+            ("2026-12-09T17:55:26+00:00", "Carlik Jones", "Partizan", 15.9),
+            ("2026-12-09T17:55:26+00:00", "Olek Balcerowski", "Barcelona", 8.0),
+            ("2026-12-09T17:55:26+00:00", "Duane Washington", "Bayern", 10.2),
+            ("2026-12-09T17:55:26+00:00", "Joe Brown", "ASVEL", 5.5),
+            ("2026-12-09T17:55:26+00:00", "Kenan Kamenjas", "Dubai", 6.5)]  # fmt: skip
+    (data.root / "archive" / "tables").mkdir(parents=True)
+    (data.root / "archive" / "tables" / "prices_public.jsonl").write_text("\n".join(
+        json.dumps({"captured_at": t, "source": "basketballsphere", "player": n, "club": c, "pos": "G",
+                    "price": p}) for t, n, c, p in rows), encoding="utf-8")  # fmt: skip
+    lists = data.price_lists(season)
+    assert lists[15] == {key("PAR", "Carlik Jones"): 15.3}
+    sixteen = lists[16]
+    assert sixteen[key("PAR", "Carlik Jones")] == 15.9  # the round's last capture
+    assert sixteen[key("BAR", "Aleksander Balcerowski")] == 8.0  # same surname at that club
+    assert sixteen[key("MUN", "Duane Washington")] == 10.2  # "Bayern"
+    assert key("DUB", "Kenan Kamenjas") in sixteen  # a club he was at: price_record checks all
+    # Two Browns at ASVEL: the list's "Joe Brown" prices neither.
+    assert key("ASV", "Nate Brown") not in sixteen and key("ASV", "Tim Brown") not in sixteen
+    jones = pool[0]
+    assert price_record(jones, lists) == [(1, 12.0), (15, 15.3), (16, 15.9)]
+    assert price_record(pool[-1], lists)[-1] == (16, 6.5)
 
 
 def test_a_new_arrival_is_added_priced_from_the_public_list(tmp_path):

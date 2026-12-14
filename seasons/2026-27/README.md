@@ -21,8 +21,9 @@ elfantasy season fetch                 # schedule + box scores of finished round
    P(plays) for this round and the next two; moneylines for every game you can
    find (OddsPortal averages), this round and the next.
 2. **Write `private/rNN.yaml`** from the app: bank, squad and coach, and the
-   prices it shows. The model estimates every other price from the last
-   published list and its fitted price rules, but the app is the truth.
+   prices it shows. Every other price comes from the last public list the
+   archive captured for the round (run `season archive` first), else from the
+   last published list and the fitted price rules; the app is the truth.
 3. Run:
 
 ```bash

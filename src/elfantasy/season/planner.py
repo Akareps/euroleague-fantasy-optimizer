@@ -144,6 +144,10 @@ class RoundPlanner:
         missing = [n for n in self.squad if n not in {p.player_id for p in self.lp}]
         if missing:
             raise ValueError(f"not in the projections (check names): {', '.join(missing)}")
+        ids = [p.player_id for p in self.lp]
+        twice = sorted({n for n in self.squad if ids.count(n) > 1})
+        if twice:  # squads are matched by name: both would count towards the budget
+            raise ValueError(f"more than one player in the projections is named {', '.join(twice)}")
         coach_price = next((c.price for c in self.lc if c.coach_id == self.coach), 0.0)
         return self.bank + sum(p.price for p in self.lp if p.player_id in self.squad) + coach_price
 
