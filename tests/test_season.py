@@ -678,6 +678,33 @@ def test_public_lists_price_every_player_for_the_round_they_were_captured_for(tm
     assert price_record(pool[-1], lists)[-1] == (16, 6.5)
 
 
+def test_a_public_list_not_yet_updated_is_not_the_next_rounds_prices(tmp_path):
+    season = load_season(SEASON)
+    data = SeasonData(tmp_path)
+    data.prior_dir.mkdir(parents=True)
+    names = [
+        f"Player {s}" for s in ("Adams", "Brown", "Clark", "Davis", "Evans", "Fox", "Green", "Hill")
+    ]
+    pool = [{"name": n, "club": "PAR", "pos": "G", "price": 5.0, "code": n[7:]} for n in names]
+    (data.prior_dir / "joined.json").write_text(json.dumps(pool), encoding="utf-8")
+    data.games_file.write_text(json.dumps({"data": [
+        {"identifier": f"G{r}", "round": r, "localDate": f"2026-12-{d:02d}T20:00:00", "played": False}
+        for r, d in ((15, 4), (16, 11), (17, 16), (18, 18))]}))  # fmt: skip
+    r15 = {n: 5.0 + i for i, n in enumerate(names)}
+    r16 = {n: p + (0.1 if i % 4 else 0.0) for i, (n, p) in enumerate(r15.items())}  # 75% changed
+    r18 = {n: p - 0.2 for n, p in r16.items()}
+    captures = [("2026-12-02T12:00:00+00:00", r15), ("2026-12-09T12:00:00+00:00", r16),
+                ("2026-12-14T12:00:00+00:00", r16),  # after Round 16, list not updated yet
+                ("2026-12-17T12:00:00+00:00", r18)]  # fmt: skip
+    (data.root / "archive" / "tables").mkdir(parents=True)
+    (data.root / "archive" / "tables" / "prices_public.jsonl").write_text("\n".join(
+        json.dumps({"captured_at": t, "player": n, "club": "Partizan", "pos": "G", "price": p})
+        for t, prices in captures for n, p in prices.items()), encoding="utf-8")  # fmt: skip
+    lists = data.price_lists(season)
+    assert sorted(lists) == [15, 16, 18]  # Round 17's capture still showed Round 16's prices
+    assert lists[18][key("PAR", "Player Brown")] == r18["Player Brown"]
+
+
 def test_a_new_arrival_is_added_priced_from_the_public_list(tmp_path):
     season, data = _roster_data(
         tmp_path,

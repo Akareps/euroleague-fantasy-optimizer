@@ -89,7 +89,12 @@ class SeasonData:
         for every other round, the last public list archived for it (captured
         before the round's last game day: ``round_of_capture``), its names
         matched to the pool's. Without these, a buy on the opening list was
-        priced by replaying estimated changes from the last list on disk."""
+        priced by replaying estimated changes from the last list on disk.
+
+        The public list is updated some days after a round's prices change:
+        a capture that still shows an earlier round's prices (STALE_SHARE or
+        more of them unchanged; an updated list changed 75-80% of them in
+        Rounds 13-16) is not that round's list, and the estimate stands."""
         out: dict[int, dict[Key, float]] = {}
         for f in sorted((self.root / "prices").glob("round_[0-9][0-9].csv")):
             rnd = int(f.stem.split("_")[1])
@@ -103,13 +108,18 @@ class SeasonData:
             by_round.setdefault(r["round"], []).append(r)
         pool_file = self.prior_dir / "joined.json"
         pool = json.loads(pool_file.read_text(encoding="utf-8")) if pool_file.is_file() else []
-        for rnd, rows in by_round.items():
+        for rnd in sorted(by_round):
             if rnd < 2 or rnd in out:  # a list on disk for the round wins
                 continue
+            rows = by_round[rnd]
             last = max(r["captured_at"] for r in rows)
-            out[rnd] = match_public_prices(
+            prices = match_public_prices(
                 [r for r in rows if r["captured_at"] == last], pool, season
             )
+            earlier = [r for r in out if r < rnd]
+            if earlier and unchanged_share(out[max(earlier)], prices) >= STALE_SHARE:
+                continue  # not updated since that round's list: not this round's prices
+            out[rnd] = prices
         return out
 
     def played_rounds(self) -> list[int]:
@@ -428,6 +438,14 @@ def registration_history(people: list[dict]) -> dict[str, list[dict]]:
 
 
 NAME_SUFFIXES = {"jr", "sr", "ii", "iii", "iv"}
+STALE_SHARE = 0.6  # a list with this share of an earlier list's prices unchanged is not updated
+
+
+def unchanged_share(a: dict[Key, float], b: dict[Key, float]) -> float:
+    """Share of the players on both lists whose price is the same (0 below
+    five in common: too few to tell)."""
+    common = a.keys() & b.keys()
+    return sum(a[k] == b[k] for k in common) / len(common) if len(common) >= 5 else 0.0
 
 
 def _surname(name: str) -> str | None:

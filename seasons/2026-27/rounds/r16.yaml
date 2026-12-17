@@ -136,3 +136,48 @@ totals:  # expected game total from over/under lines (BetExplorer, 9 Dec 17:55 U
     ULK-IST: 164.6
     VIR-TEL: 175.4
     ZAL-BAS: 173.5
+
+injured_out:  # missed Round 16 through injury, illness, suspension or a visa (box scores 12 Dec); coach decisions left out
+  - {club: ASV, player: Juhann Begarin}
+  - {club: ASV, player: Patty Mills}
+  - {club: ASV, player: Yves Pons}
+  - {club: BAR, player: Josh Nebo}
+  - {club: BAR, player: Kevin Punter}
+  - {club: BAR, player: Yoan Makoundou}
+  - {club: BAS, player: Kenneth Faried}
+  - {club: BAS, player: Rodions Kurucs}
+  - {club: BES, player: Berk Ugurlu}
+  - {club: BES, player: Metecan Birsen}
+  - {club: BES, player: Wenyen Gabriel}
+  - {club: DUB, player: Davis Bertans}
+  - {club: HTA, player: Bruno Caboclo}
+  - {club: IST, player: Isaia Cordinier}
+  - {club: IST, player: Mike James}
+  - {club: MAD, player: Alberto Abalde}
+  - {club: MAD, player: Gabriel Deck}
+  - {club: MAD, player: Mikael Jantunen}
+  - {club: MAD, player: Usman Garuba}
+  - {club: MIL, player: Alec Peters}
+  - {club: MIL, player: Devin Booker}
+  - {club: MUN, player: Marjon Beauchamp}
+  - {club: OLY, player: Jean Montero}
+  - {club: OLY, player: Nikolaos Plotas}
+  - {club: OLY, player: Sasha Vezenkov}
+  - {club: OLY, player: Tyler Dorsey}
+  - {club: PAM, player: Nathan Reuvers}
+  - {club: PAN, player: Konstantinos Mitoglou}
+  - {club: PAR, player: Derek Willis}
+  - {club: PAR, player: Lamar Stevens}
+  - {club: PAR, player: Luca Vildoza}
+  - {club: PRS, player: Tyson Etienne}
+  - {club: RED, player: David Kramer}
+  - {club: RED, player: Jared Butler}
+  - {club: RED, player: Nikola Djurisic}
+  - {club: RED, player: Stefan Miljenovic}
+  - {club: TEL, player: Iffe Lundberg}
+  - {club: ULK, player: Braxton Key}
+  - {club: ULK, player: Nicolo Melli}
+  - {club: VIR, player: Davide Casarin}
+  - {club: VIR, player: Marcus Carr}
+  - {club: ZAL, player: Dovydas Giedraitis}
+  # left out: Prepelic and Timor (domestic league only), Mantzoukas (your call), Akobundu-Ehiogu (selection)

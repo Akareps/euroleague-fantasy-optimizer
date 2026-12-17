@@ -1,0 +1,181 @@
+# Round 17 (15-16 Dec 2026): seven games Tuesday, three Wednesday (BES-MIL, PAN-RED, BAS-BAR).
+# Round 18 follows on 17-18 Dec; unlimited transfers after Round 18.
+# 14 DEC 15:36 UTC: archive run (BetExplorer lines and totals, Basketball Sphere tracker updated
+# 14 Dec 14:39 local, RotoWire news to 11 Dec; Basketball Sphere's price list not yet updated after
+# Round 16, no Round 17 picks yet). New since 9 Dec: Maledon played 22 min in Round 16; Vezenkov
+# day to day (biceps femoris spasm, missed R16); Micic out by the coach's decision (HTA); Guduric
+# ankle, reassessment in three weeks (MIL); Minaya soleus, three weeks, Brizuela eye (BAR); Malcolm
+# hamstring 4-6 weeks, Osmani out (IST); Zizic doubtful, Birsen out (BES); Kramer quadriceps,
+# Butler hamstring (RED); Butkevicius foot (ZAL); Bertans, Carr cleared; Stevens day to day.
+# GAME DAY 15 Dec 12:12 UTC: archive rerun (lines, totals, tracker updated 15 Dec 12:34 local; public
+# price list now updated for Round 17), fresh OddsPapi props. Vezenkov returns vs Paris (Eurohoops);
+# Abalde and Jantunen doubtful; Crowder, Mills, Ojeleye out; Theis expected to leave Maccabi; Kramer
+# cleared; Faried, Kurucs day to day; Zizic, Birsen, Osmani doubtful.
+round: 17
+
+availability:  # P(plays) in [17, 18, 19]
+  - {club: ASV, player: Juhann Begarin, p: [0.0, 0.2, 0.5], note: "hamstring setback (BeBasket 9 Dec)"}
+  - {club: ASV, player: Yves Pons, p: [0.0, 0.0, 0.0], note: "hamstring, about two months"}
+  - {club: ASV, player: Jae Crowder, p: [0.0, 0.4, 0.7], note: "out (tracker 15 Dec)"}
+  - {club: ASV, player: Patty Mills, p: [0.0, 0.5, 0.8], note: "out (tracker 15 Dec); missed R16 (visa)"}
+  - {club: BAR, player: Kevin Punter, p: [0.0, 0.2, 0.5], note: "ankle, out (tracker 14 Dec)"}
+  - {club: BAR, player: Justin Minaya, p: [0.0, 0.0, 0.3], note: "right soleus, about three weeks"}
+  - {club: BAR, player: Dario Brizuela, p: [0.5, 0.8, 0.9], note: "eye, doubtful (tracker 14 Dec); Wednesday game"}
+  - {club: BAR, player: Yoan Makoundou, p: [0.0, 0.1, 0.3], note: "left quadriceps; no return date"}
+  - {club: BAR, player: Josh Nebo, p: [0.0, 0.0, 0.0], note: "knee, 3-4 months"}
+  - {club: BAS, player: Kenneth Faried, p: [0.4, 0.7, 0.85], note: "thigh, day to day (tracker 15 Dec); Wednesday game"}
+  - {club: BAS, player: Rodions Kurucs, p: [0.6, 0.85, 0.95], note: "virus, day to day (tracker 15 Dec); Wednesday game"}
+  - {club: BES, player: Berk Ugurlu, p: [0.3, 0.5, 0.7], note: "missed R11-R16"}
+  - {club: BES, player: Metecan Birsen, p: [0.4, 0.7, 0.9], note: "neck, doubtful (tracker 15 Dec); Wednesday game"}
+  - {club: BES, player: Ante Zizic, p: [0.5, 0.8, 0.9], note: "ankle, doubtful (tracker 15 Dec); Wednesday game"}
+  - {club: BES, player: Wenyen Gabriel, p: [0.0, 0.0, 0.0], note: "ACL surgery"}
+  - {club: BES, player: Vitto Brown, p: [0.0, 0.0, 0.0], note: "stale price-list entry"}
+  - {club: DUB, player: Davis Bertans, p: [0.85, 0.95, 0.95], note: "hamstring, cleared (tracker 14 Dec)"}
+  - {club: DUB, player: Mam Jaiteh, p: [0.0, 0.0, 0.0], note: "Achilles"}
+  - {club: DUB, player: Klemen Prepelic, p: [0.0, 0.0, 0.0], note: "domestic league only"}
+  - {club: HTA, player: Bar Timor, p: [0.0, 0.0, 0.0], note: "Israeli league only"}
+  - {club: HTA, player: Tyler Ennis, p: [0.0, 0.0, 0.0], note: "torn Achilles"}
+  - {club: HTA, player: Bruno Caboclo, p: [0.2, 0.5, 0.8], note: "minor calf tear, out; missed R13-R16"}
+  - {club: HTA, player: Vasilije Micic, p: [0.1, 0.3, 0.5], note: "out, coach's decision (tracker 14 Dec)"}
+  - {club: IST, player: Isaia Cordinier, p: [0.0, 0.0, 0.0]}
+  - {club: IST, player: Mike James, p: [0.0, 0.0, 0.0], note: "Achilles, 7-9 months"}
+  - {club: IST, player: Collin Malcolm, p: [0.0, 0.0, 0.0], note: "hamstring, 4-6 weeks"}
+  - {club: IST, player: Ercan Osmani, p: [0.4, 0.75, 0.9], note: "undisclosed, doubtful (tracker 15 Dec)"}
+  - {club: MAD, player: Alberto Abalde, p: [0.4, 0.7, 0.85], note: "big-toe flexor, doubtful (tracker 15 Dec)"}
+  - {club: MAD, player: Mikael Jantunen, p: [0.3, 0.6, 0.8], note: "plantar fascia, doubtful (tracker 15 Dec)"}
+  - {club: MAD, player: Gabriel Deck, p: [0.0, 0.0, 0.0], note: "shoulder surgery, mid-February"}
+  - {club: MAD, player: Usman Garuba, p: [0.0, 0.0, 0.0], note: "torn ACL"}
+  - {club: MIL, player: Devin Booker, p: [0.0, 0.0, 0.0], note: "thigh tendon tear, about three months"}
+  - {club: MIL, player: Alec Peters, p: [0.0, 0.2, 0.5], note: "psoas, reassessment mid-December"}
+  - {club: MIL, player: Marko Guduric, p: [0.0, 0.0, 0.1], note: "ankle sprain, reassessment in three weeks"}
+  - {club: MUN, player: Marjon Beauchamp, p: [0.1, 0.4, 0.7], note: "thumb, out; missed R16"}
+  - {club: OLY, player: Jean Montero, p: [0.0, 0.0, 0.0], note: "knee surgery, six months"}
+  - {club: OLY, player: Tyler Dorsey, p: [0.2, 0.4, 0.6], note: "suspended by the club; last played R5"}
+  - {club: OLY, player: Nikolaos Plotas, p: [0.4, 0.6, 0.8], note: "elbow; missed R14-R16"}
+  - {club: OLY, player: Sasha Vezenkov, p: [0.92, 0.95, 0.95], note: "biceps femoris spasm; returns vs Paris (Eurohoops 15 Dec); missed R16"}
+  - {club: PAM, player: Nathan Reuvers, p: [0.0, 0.0, 0.0], note: "left foot fracture, several months"}
+  - {club: PAN, player: Eleftherios Mantzoukas, p: [0.2, 0.3, 0.4], note: "last played R6"}
+  - {club: PAN, player: Konstantinos Mitoglou, p: [0.3, 0.6, 0.85], note: "groin, 2-3 weeks from 2 Dec"}
+  - {club: PAR, player: Lamar Stevens, p: [0.5, 0.8, 0.9], note: "calf, day to day (tracker 14 Dec)"}
+  - {club: PAR, player: Luca Vildoza, p: [0.0, 0.0, 0.2], note: "left hand fracture"}
+  - {club: PAR, player: Derek Willis, p: [0.5, 0.7, 0.85], note: "missed R15-R16"}
+  - {club: PAR, player: Jabari Parker, p: [0.0, 0.0, 0.0], note: "left Partizan"}
+  - {club: PRS, player: Tyson Etienne, p: [0.0, 0.0, 0.0], note: "finger fracture, late January"}
+  - {club: RED, player: Stefan Miljenovic, p: [0.1, 0.4, 0.6], note: "ankle, out"}
+  - {club: RED, player: Nikola Djurisic, p: [0.1, 0.3, 0.6], note: "quadriceps, about a month from 2 Dec"}
+  - {club: RED, player: David Kramer, p: [0.85, 0.95, 0.95], note: "quadriceps, cleared (tracker 15 Dec)"}
+  - {club: RED, player: Semi Ojeleye, p: [0.0, 0.4, 0.7], note: "out (tracker 15 Dec)"}
+  - {club: RED, player: Jared Butler, p: [0.1, 0.4, 0.7], note: "hamstring strain, out (tracker 14 Dec)"}
+  - {club: TEL, player: Daniel Theis, p: [0.0, 0.0, 0.0], note: "out, expected to leave the club (tracker 15 Dec)"}
+  - {club: TEL, player: Iffe Lundberg, p: [0.0, 0.0, 0.0], note: "quadriceps tendon, February"}
+  - {club: ULK, player: Nicolo Melli, p: [0.0, 0.1, 0.3], note: "meniscus surgery 18 Nov, 6-8 weeks"}
+  - {club: ULK, player: Braxton Key, p: [0.0, 0.0, 0.2], note: "finger surgery, about 8 weeks"}
+  - {club: VIR, player: Davide Casarin, p: [0.0, 0.1, 0.3], note: "bone bruise, 8 weeks"}
+  - {club: VIR, player: Marcus Carr, p: [0.85, 0.95, 0.95], note: "left hand, cleared (tracker 14 Dec)"}
+  - {club: ZAL, player: Dovydas Giedraitis, p: [0.0, 0.0, 0.0], note: "knee surgery, two months"}
+  - {club: ZAL, player: Kaodirichi Akobundu-Ehiogu, p: [0.4, 0.5, 0.6], note: "selection; missed R15-R16"}
+  - {club: ZAL, player: Arnas Butkevicius, p: [0.1, 0.4, 0.7], note: "right foot, out (tracker 14 Dec)"}
+
+moneylines:  # decimal (home, away); Round 17 BetExplorer averages 15 Dec 12:12 UTC, 14-16 kept for ratings
+  17:
+    BAS-BAR: [1.95, 1.82]
+    BES-MIL: [1.64, 2.21]
+    IST-PAR: [1.65, 2.22]
+    MAD-MUN: [1.07, 7.95]
+    PAM-DUB: [1.56, 2.40]
+    PAN-RED: [1.25, 3.83]
+    PRS-OLY: [2.05, 1.75]
+    TEL-ZAL: [1.95, 1.84]
+    ULK-HTA: [1.30, 3.52]
+    VIR-ASV: [1.22, 4.18]
+  16:
+    DUB-BES: [1.23, 4.02]
+    HTA-ASV: [1.21, 4.32]
+    MIL-MUN: [1.32, 3.26]
+    PAM-RED: [1.33, 3.26]
+    PAN-OLY: [1.64, 2.21]
+    PAR-BAR: [1.60, 2.27]
+    PRS-MAD: [2.20, 1.65]
+    ULK-IST: [1.26, 3.75]
+    VIR-TEL: [1.56, 2.36]
+    ZAL-BAS: [1.20, 4.39]
+  15:
+    BAS-TEL: [1.88, 1.85]
+    BES-PAN: [2.95, 1.36]
+    HTA-MIL: [1.39, 2.83]
+    IST-PAM: [2.02, 1.74]
+    MAD-BAR: [1.21, 4.08]
+    MUN-PRS: [1.91, 1.82]
+    OLY-ASV: [1.05, 8.29]
+    ULK-RED: [1.31, 3.28]
+    VIR-PAR: [1.71, 2.07]
+    ZAL-DUB: [1.48, 2.51]
+  14:
+    ASV-MIL: [2.06, 1.77]
+    BAR-ULK: [2.49, 1.54]
+    BAS-IST: [2.00, 1.81]
+    BES-PRS: [1.85, 1.96]
+    DUB-PAR: [1.35, 3.21]
+    MAD-ZAL: [1.29, 3.54]
+    MUN-TEL: [1.61, 2.32]
+    OLY-HTA: [1.32, 3.37]
+    PAM-PAN: [1.80, 2.01]
+    RED-VIR: [1.25, 4.05]
+
+totals:  # expected game total from over/under lines (BetExplorer, 15 Dec 12:12 UTC): the
+  17:    # most-quoted line, moved by its over/under imbalance
+    BAS-BAR: 176.5
+    BES-MIL: 170.9
+    IST-PAR: 163.8
+    MAD-MUN: 184.6
+    PAM-DUB: 181.7
+    PAN-RED: 168.2
+    PRS-OLY: 175.7
+    TEL-ZAL: 176.8
+    ULK-HTA: 169.7
+    VIR-ASV: 184.3
+
+injured_out:  # missed Round 17 through injury, illness or unknown non-coach reasons (box scores 17 Dec); coach decisions left out
+  - {club: ASV, player: Jae Crowder}
+  - {club: ASV, player: Juhann Begarin}
+  - {club: ASV, player: Patty Mills}
+  - {club: ASV, player: Yves Pons}
+  - {club: BAR, player: Josh Nebo}
+  - {club: BAR, player: Justin Minaya}
+  - {club: BAR, player: Kevin Punter}
+  - {club: BAR, player: Yoan Makoundou}
+  - {club: BAS, player: Kenneth Faried}
+  - {club: BES, player: Ante Zizic}
+  - {club: BES, player: Berk Ugurlu}
+  - {club: BES, player: Metecan Birsen}
+  - {club: BES, player: Wenyen Gabriel}
+  - {club: HTA, player: Bruno Caboclo}
+  - {club: IST, player: Collin Malcolm}
+  - {club: IST, player: Ercan Osmani}
+  - {club: IST, player: Isaia Cordinier}
+  - {club: IST, player: Mike James}
+  - {club: MAD, player: Gabriel Deck}
+  - {club: MAD, player: Usman Garuba}
+  - {club: MIL, player: Devin Booker}
+  - {club: MIL, player: Marko Guduric}
+  - {club: MUN, player: Marjon Beauchamp}
+  - {club: OLY, player: Jean Montero}
+  - {club: OLY, player: Nikolaos Plotas}
+  - {club: OLY, player: Sasha Vezenkov}
+  - {club: OLY, player: Tyler Dorsey}
+  - {club: PAM, player: Nathan Reuvers}
+  - {club: PAN, player: Konstantinos Mitoglou}
+  - {club: PAR, player: Luca Vildoza}
+  - {club: PRS, player: Tyson Etienne}
+  - {club: RED, player: Jared Butler}
+  - {club: RED, player: Nikola Djurisic}
+  - {club: RED, player: Semi Ojeleye}
+  - {club: RED, player: Stefan Miljenovic}
+  - {club: TEL, player: Iffe Lundberg}
+  - {club: ULK, player: Braxton Key}
+  - {club: ULK, player: Nicolo Melli}
+  - {club: VIR, player: Davide Casarin}
+  - {club: ZAL, player: Arnas Butkevicius}
+  - {club: ZAL, player: Dovydas Giedraitis}
+  # left out: Micic (coach's decision), Akobundu-Ehiogu (selection), Prepelic and Timor (domestic league
+  # only), Mantzoukas (your call), Theis (leaving Maccabi: his absence should count)
